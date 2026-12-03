@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - عالم الطفل</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --primary-dark: #7d144e;
+            --accent: #b52474;
+            --bg-soft: #fff6fa;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* زينة الخلفية: قلوب ونجوم وموجة سفلية */
+        .bg-decorations {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decor-item {
+            position: absolute;
+            user-select: none;
+            animation: floatDecor 5.5s ease-in-out infinite;
+        }
+
+        .decor-star-1 {
+            top: 96px;
+            right: 12%;
+            opacity: 0.75;
+            animation-delay: 0s;
+        }
+
+        .decor-star-2 {
+            top: 150px;
+            left: 11%;
+            opacity: 0.65;
+            animation-delay: 1.2s;
+        }
+
+        .decor-heart-1 {
+            top: 220px;
+            right: 6%;
+            opacity: 0.42;
+            animation-delay: 0.6s;
+        }
+
+        .decor-heart-2 {
+            top: 255px;
+            left: 7%;
+            opacity: 0.38;
+            animation-delay: 1.8s;
+        }
+
+        .decor-heart-3 {
+            top: 52%;
+            right: 4%;
+            opacity: 0.28;
+            animation-delay: 1s;
+        }
+
+        .decor-heart-4 {
+            top: 64%;
+            left: 5%;
+            opacity: 0.28;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes floatDecor {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-6px) scale(1.05);
+            }
+        }
+
+        .bottom-wave-decor {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 110px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .kids2-page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 14px 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* الشريط العلوي */
+        .kids2-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .kids2-badge-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-1px);
+            background: #fff0f7;
+        }
+
+        .kids2-badge-icon {
+            background: #fde6f0;
+        }
+
+        .kids2-header-title {
+            margin: 0;
+            font-size: 1.32rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* أزرار التبويب العلوية للأقسام الأربعة */
+        .sections-tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid var(--border-soft);
+            border-radius: 22px;
+            padding: 6px;
+            box-shadow: 0 6px 16px rgba(155, 28, 99, 0.07);
+        }
+
+        .section-tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--primary-dark);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 800;
+            padding: 10px 8px;
+            border-radius: 16px;
+            cursor: pointer;
+            line-height: 1.3;
+            text-align: center;
+            transition: background-color 0.22s ease, color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+        }
+
+        .section-tab-btn:hover {
+            background: #fff0f7;
+        }
+
+        .section-tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(155, 28, 99, 0.24);
+        }
+
+        .section-tab-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* شارة القسم النشط */
+        .active-section-banner {
+            background: #f9d8e8;
+            color: var(--primary-dark);
+            border: 1px solid rgba(181, 36, 116, 0.18);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        /* حاوية منشورات القسم */
+        .posts-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            animation: fadeFeed 0.24s ease;
+        }
+
+        @keyframes fadeFeed {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* إطار المنشور القابل للتحديث من قاعدة البيانات */
+        .post-frame-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-soft);
+            border-radius: 22px;
+            padding: 12px;
+            box-shadow: 0 8px 20px rgba(155, 28, 99, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .post-frame-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 24px rgba(155, 28, 99, 0.14);
+        }
+
+        /* عارض الصور المتعددة مع التقليب */
+        .carousel-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .post-image-frame {
+            position: relative;
+            width: 100%;
+            height: 176px;
+            padding: 8px 42px;
+            border-radius: 16px;
+            border: 1px solid rgba(181, 36, 116, 0.18);
+            background: #fff4f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .post-image-frame.single-photo {
+            padding: 8px;
+        }
+
+        .post-image-frame img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .slide-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid rgba(155, 28, 99, 0.24);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(155, 28, 99, 0.14);
+            transition: transform 0.16s ease, background-color 0.16s ease;
+            z-index: 2;
+        }
+
+        .slide-nav-btn:hover {
+            background: #fde6f0;
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        .slide-nav-btn.prev-btn {
+            right: 8px;
+        }
+
+        .slide-nav-btn.next-btn {
+            left: 8px;
+        }
+
+        .carousel-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 4px;
+        }
+
+        .carousel-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: none;
+            padding: 0;
+            background: rgba(155, 28, 99, 0.24);
+            cursor: pointer;
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        .carousel-dot.active {
+            width: 18px;
+            background: var(--primary);
+        }
+
+        .carousel-counter {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .post-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .post-tag {
+            background: #fde8f2;
+            color: var(--primary-dark);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .post-title {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.4;
+            cursor: pointer;
+        }
+
+        .post-excerpt {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .open-post-btn {
+            align-self: flex-start;
+            border: none;
+            border-radius: 999px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 5px 12px rgba(155, 28, 99, 0.2);
+            transition: transform 0.18s ease, filter 0.18s ease;
+        }
+
+        .open-post-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+        }
+
+        .empty-posts-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px dashed rgba(181, 36, 116, 0.3);
+            border-radius: 20px;
+            padding: 24px 16px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* نافذة فتح المنشور كاملاً */
+        .post-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 27, 36, 0.52);
+            backdrop-filter: blur(3px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .post-modal-backdrop.open {
+            display: flex;
+            animation: fadeFeed 0.2s ease;
+        }
+
+        .post-modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 86vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid var(--border-soft);
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 18px 40px rgba(45, 27, 36, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .modal-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .modal-section-label {
+            background: #fde8f2;
+            color: var(--primary-dark);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .close-modal-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            background: #fff6fa;
+            color: var(--primary);
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image-frame {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            padding: 10px 42px;
+            border-radius: 16px;
+            background: #fff4f9;
+            border: 1px solid rgba(181, 36, 116, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .modal-image-frame.single-photo {
+            padding: 10px;
+        }
+
+        .modal-image-frame img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 10px;
+        }
+
+        .modal-post-title {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.45;
+        }
+
+        .modal-post-date {
+            margin: 0;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .modal-post-body {
+            margin: 0;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- زينة الخلفية: نجوم وقلوب صغيرة -->
+    <div class="bg-decorations" aria-hidden="true">
+        <svg class="decor-item decor-star-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffd54f" />
+        </svg>
+
+        <svg class="decor-item decor-star-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffe082" />
+        </svg>
+
+        <svg class="decor-item decor-heart-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-2" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f8bbd0" />
+        </svg>
+
+        <svg class="decor-item decor-heart-3" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-4" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+    </div>
+
+    <!-- موجة الزينة والقلوب السفلية -->
+    <div class="bottom-wave-decor" aria-hidden="true">
+        <svg width="100%" height="110" viewBox="0 0 480 110" fill="none" preserveAspectRatio="none">
+            <path d="M0 78C72 34 152 34 240 68C328 102 408 86 480 42V110H0V78Z" fill="#f7c8df" fill-opacity="0.65" />
+            <path d="M0 92C85 56 165 64 245 86C325 108 405 94 480 68V110H0V92Z" fill="#f4b6d5" fill-opacity="0.5" />
+            <g transform="translate(26, 38) rotate(-14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+            <g transform="translate(418, 42) rotate(14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+        </svg>
+    </div>
+
+    <main class="kids2-page">
+        <!-- الشريط العلوي -->
+        <header class="kids2-topbar">
+            <a href="baby.html" class="back-btn" aria-label="العودة إلى عالم الطفل">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="kids2-header-title" id="pageHeaderTitle">عالم الطفل</h1>
+
+            <span class="kids2-badge-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" x2="10" y1="12" y2="12" />
+                    <line x1="8" x2="8" y1="10" y2="14" />
+                    <circle cx="15" cy="11" r="1" fill="currentColor" />
+                    <circle cx="18" cy="13" r="1" fill="currentColor" />
+                    <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                </svg>
+            </span>
+        </header>
+
+        <!-- أزرار التبويب العلوية للأقسام الأربعة -->
+        <nav class="sections-tabs-bar" aria-label="أقسام عالم الطفل">
+            <button type="button" class="section-tab-btn" data-section="growth">نمو طفلي فكل مرحلة</button>
+            <button type="button" class="section-tab-btn" data-section="activities">أنشطة وتربية إيجابية</button>
+            <button type="button" class="section-tab-btn" data-section="safety">صحة طفلي وسلامته</button>
+            <button type="button" class="section-tab-btn" data-section="faq">أسئلة شائعة</button>
+        </nav>
+
+        <!-- شارة القسم الحالي -->
+        <div class="active-section-banner" id="activeSectionBanner">نمو طفلي فكل مرحلة</div>
+
+        <!-- حاوية منشورات القسم المختار (تُحدّث من قاعدة البيانات) -->
+        <section class="posts-feed" id="postsFeed" aria-label="منشورات القسم"></section>
+    </main>
+
+    <!-- نافذة فتح المنشور كاملاً -->
+    <div class="post-modal-backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="modalPostTitle">
+        <div class="post-modal-card">
+            <div class="modal-top-bar">
+                <span class="modal-section-label" id="modalSectionLabel">القسم</span>
+                <button type="button" class="close-modal-btn" id="closeModalBtn" aria-label="إغلاق المنشور">✕</button>
+            </div>
+
+            <div class="carousel-box" id="modalCarouselBox">
+                <div class="modal-image-frame" id="modalImageFrame">
+                    <button type="button" class="slide-nav-btn prev-btn" id="modalPrevBtn" aria-label="الصورة السابقة">›</button>
+                    <img id="modalPostImg" src="" alt="" />
+                    <button type="button" class="slide-nav-btn next-btn" id="modalNextBtn" aria-label="الصورة التالية">‹</button>
+                </div>
+                <div class="carousel-footer" id="modalCarouselFooter">
+                    <div class="carousel-dots" id="modalDots"></div>
+                    <span class="carousel-counter" id="modalCounter"></span>
+                </div>
+            </div>
+
+            <h2 class="modal-post-title" id="modalPostTitle"></h2>
+            <p class="modal-post-date" id="modalPostDate"></p>
+            <p class="modal-post-body" id="modalPostBody"></p>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const SECTIONS_META = {
+                growth: {
+                    title: 'نمو طفلي فكل مرحلة'
+                },
+                activities: {
+                    title: 'أنشطة وتربية إيجابية'
+                },
+                safety: {
+                    title: 'صحة طفلي وسلامته'
+                },
+                faq: {
+                    title: 'أسئلة شائعة'
+                }
+            };
+
+            // مخزن المنشورات لكل قسم — يمتلئ ويُحدّث مباشرة من قاعدة البيانات
+            const postsStoreBySection = {
+                growth: [],
+                activities: [],
+                safety: [],
+                faq: []
+            };
+
+            const tabButtons = document.querySelectorAll('.section-tab-btn');
+            const activeSectionBanner = document.getElementById('activeSectionBanner');
+            const pageHeaderTitle = document.getElementById('pageHeaderTitle');
+            const postsFeed = document.getElementById('postsFeed');
+
+            const postModal = document.getElementById('postModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const modalSectionLabel = document.getElementById('modalSectionLabel');
+            const modalCarouselBox = document.getElementById('modalCarouselBox');
+            const modalPostImg = document.getElementById('modalPostImg');
+            const modalImageFrame = document.getElementById('modalImageFrame');
+            const modalPrevBtn = document.getElementById('modalPrevBtn');
+            const modalNextBtn = document.getElementById('modalNextBtn');
+            const modalDots = document.getElementById('modalDots');
+            const modalCounter = document.getElementById('modalCounter');
+            const modalPostTitle = document.getElementById('modalPostTitle');
+            const modalPostDate = document.getElementById('modalPostDate');
+            const modalPostBody = document.getElementById('modalPostBody');
+
+            let currentSection = 'growth';
+            let modalImages = [];
+            let modalSlideIndex = 0;
+
+            function extractPostImages(post) {
+                if (Array.isArray(post.images) && post.images.length > 0) {
+                    return post.images.filter(Boolean);
+                }
+                if (post.image) {
+                    return [post.image];
+                }
+                return [];
+            }
+
+            function syncModalSlide() {
+                if (!modalImages.length) {
+                    modalCarouselBox.style.display = 'none';
+                    return;
+                }
+                modalCarouselBox.style.display = 'flex';
+                modalPostImg.src = modalImages[modalSlideIndex];
+
+                const hasMultiple = modalImages.length > 1;
+                modalImageFrame.classList.toggle('single-photo', !hasMultiple);
+                modalPrevBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+                modalNextBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+                modalDots.style.display = hasMultiple ? 'inline-flex' : 'none';
+                modalCounter.style.display = hasMultiple ? 'inline-block' : 'none';
+
+                if (hasMultiple) {
+                    modalCounter.textContent = (modalSlideIndex + 1) + ' / ' + modalImages.length;
+                    modalDots.innerHTML = '';
+                    modalImages.forEach(function (_, idx) {
+                        const dot = document.createElement('button');
+                        dot.type = 'button';
+                        dot.className = 'carousel-dot' + (idx === modalSlideIndex ? ' active' : '');
+                        dot.setAttribute('aria-label', 'صورة ' + (idx + 1));
+                        dot.addEventListener('click', function () {
+                            modalSlideIndex = idx;
+                            syncModalSlide();
+                        });
+                        modalDots.appendChild(dot);
+                    });
+                }
+            }
+
+            modalPrevBtn.addEventListener('click', function () {
+                if (modalImages.length <= 1) return;
+                modalSlideIndex = (modalSlideIndex - 1 + modalImages.length) % modalImages.length;
+                syncModalSlide();
+            });
+
+            modalNextBtn.addEventListener('click', function () {
+                if (modalImages.length <= 1) return;
+                modalSlideIndex = (modalSlideIndex + 1) % modalImages.length;
+                syncModalSlide();
+            });
+
+            function openPostModal(post, sectionKey, startIndex) {
+                const meta = SECTIONS_META[sectionKey] || SECTIONS_META.growth;
+                modalImages = extractPostImages(post);
+                modalSlideIndex = typeof startIndex === 'number' && startIndex >= 0 && startIndex < modalImages.length ? startIndex : 0;
+
+                modalSectionLabel.textContent = meta.title;
+                modalPostTitle.textContent = post.title || '';
+                modalPostDate.textContent = post.date || '';
+                modalPostBody.textContent = post.body || post.excerpt || '';
+                modalPostImg.alt = post.title || meta.title;
+
+                syncModalSlide();
+                postModal.classList.add('open');
+            }
+
+            function closePostModal() {
+                postModal.classList.remove('open');
+            }
+
+            closeModalBtn.addEventListener('click', closePostModal);
+            postModal.addEventListener('click', function (e) {
+                if (e.target === postModal) {
+                    closePostModal();
+                }
+            });
+
+            function renderPostsForSection(sectionKey, postsList) {
+                const validSection = SECTIONS_META[sectionKey] ? sectionKey : 'growth';
+                const meta = SECTIONS_META[validSection];
+                const items = Array.isArray(postsList) ? postsList : [];
+
+                postsFeed.innerHTML = '';
+                postsFeed.style.animation = 'none';
+                void postsFeed.offsetWidth;
+                postsFeed.style.animation = 'fadeFeed 0.24s ease';
+
+                if (items.length === 0) {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'empty-posts-box';
+                    emptyBox.textContent = 'لا توجد منشورات منشورة في قسم «' + meta.title + '» حالياً.';
+                    postsFeed.appendChild(emptyBox);
+                    return;
+                }
+
+                items.forEach(function (post) {
+                    const card = document.createElement('article');
+                    card.className = 'post-frame-card';
+
+                    const imgs = extractPostImages(post);
+                    let activeSlide = 0;
+
+                    if (imgs.length > 0) {
+                        const carouselBox = document.createElement('div');
+                        carouselBox.className = 'carousel-box';
+
+                        const imgFrame = document.createElement('div');
+                        imgFrame.className = 'post-image-frame' + (imgs.length <= 1 ? ' single-photo' : '');
+
+                        const img = document.createElement('img');
+                        img.src = imgs[0];
+                        img.alt = post.title || meta.title;
+
+                        const prevBtn = document.createElement('button');
+                        prevBtn.type = 'button';
+                        prevBtn.className = 'slide-nav-btn prev-btn';
+                        prevBtn.setAttribute('aria-label', 'الصورة السابقة');
+                        prevBtn.textContent = '›';
+
+                        const nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.className = 'slide-nav-btn next-btn';
+                        nextBtn.setAttribute('aria-label', 'الصورة التالية');
+                        nextBtn.textContent = '‹';
+
+                        const footerRow = document.createElement('div');
+                        footerRow.className = 'carousel-footer';
+
+                        const dotsWrap = document.createElement('div');
+                        dotsWrap.className = 'carousel-dots';
+
+                        const counterEl = document.createElement('span');
+                        counterEl.className = 'carousel-counter';
+
+                        function updateCardSlide() {
+                            img.src = imgs[activeSlide];
+                            if (imgs.length > 1) {
+                                counterEl.textContent = (activeSlide + 1) + ' / ' + imgs.length;
+                                Array.from(dotsWrap.children).forEach(function (d, i) {
+                                    d.classList.toggle('active', i === activeSlide);
+                                });
+                            }
+                        }
+
+                        if (imgs.length > 1) {
+                            prevBtn.addEventListener('click', function (e) {
+                                e.stopPropagation();
+                                activeSlide = (activeSlide - 1 + imgs.length) % imgs.length;
+                                updateCardSlide();
+                            });
+
+                            nextBtn.addEventListener('click', function (e) {
+                                e.stopPropagation();
+                                activeSlide = (activeSlide + 1) % imgs.length;
+                                updateCardSlide();
+                            });
+
+                            imgs.forEach(function (_, idx) {
+                                const dot = document.createElement('button');
+                                dot.type = 'button';
+                                dot.className = 'carousel-dot' + (idx === 0 ? ' active' : '');
+                                dot.setAttribute('aria-label', 'صورة ' + (idx + 1));
+                                dot.addEventListener('click', function (e) {
+                                    e.stopPropagation();
+                                    activeSlide = idx;
+                                    updateCardSlide();
+                                });
+                                dotsWrap.appendChild(dot);
+                            });
+
+                            counterEl.textContent = '1 / ' + imgs.length;
+                            footerRow.appendChild(dotsWrap);
+                            footerRow.appendChild(counterEl);
+
+                            imgFrame.appendChild(prevBtn);
+                            imgFrame.appendChild(img);
+                            imgFrame.appendChild(nextBtn);
+                            carouselBox.appendChild(imgFrame);
+                            carouselBox.appendChild(footerRow);
+                        } else {
+                            imgFrame.appendChild(img);
+                            carouselBox.appendChild(imgFrame);
+                        }
+
+                        imgFrame.addEventListener('click', function () {
+                            openPostModal(post, validSection, activeSlide);
+                        });
+
+                        card.appendChild(carouselBox);
+                    }
+
+                    const metaRow = document.createElement('div');
+                    metaRow.className = 'post-meta-row';
+                    const tag = document.createElement('span');
+                    tag.className = 'post-tag';
+                    tag.textContent = meta.title;
+                    const dateEl = document.createElement('span');
+                    dateEl.textContent = post.date || '';
+                    metaRow.appendChild(tag);
+                    metaRow.appendChild(dateEl);
+
+                    const titleEl = document.createElement('h2');
+                    titleEl.className = 'post-title';
+                    titleEl.textContent = post.title || '';
+
+                    const excerptEl = document.createElement('p');
+                    excerptEl.className = 'post-excerpt';
+                    excerptEl.textContent = post.excerpt || '';
+
+                    const openBtn = document.createElement('button');
+                    openBtn.type = 'button';
+                    openBtn.className = 'open-post-btn';
+                    openBtn.textContent = 'قراءة المنشور';
+
+                    titleEl.addEventListener('click', function () {
+                        openPostModal(post, validSection, activeSlide);
+                    });
+                    openBtn.addEventListener('click', function () {
+                        openPostModal(post, validSection, activeSlide);
+                    });
+
+                    card.appendChild(metaRow);
+                    card.appendChild(titleEl);
+                    if (post.excerpt) {
+                        card.appendChild(excerptEl);
+                    }
+                    card.appendChild(openBtn);
+
+                    postsFeed.appendChild(card);
+                });
+            }
+
+            function selectSection(sectionKey) {
+                const validSection = SECTIONS_META[sectionKey] ? sectionKey : 'growth';
+                currentSection = validSection;
+                const meta = SECTIONS_META[validSection];
+
+                activeSectionBanner.textContent = meta.title;
+                pageHeaderTitle.textContent = meta.title;
+
+                tabButtons.forEach(function (btn) {
+                    const isActive = btn.getAttribute('data-section') === validSection;
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
+
+                renderPostsForSection(validSection, postsStoreBySection[validSection]);
+            }
+
+            tabButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    selectSection(btn.getAttribute('data-section'));
+                });
+            });
+
+            // واجهة التحديث المباشر من قاعدة البيانات لكل قسم
+            window.BasiraKids2 = {
+                setSectionPosts: function (sectionKey, postsList) {
+                    if (!SECTIONS_META[sectionKey]) return;
+                    postsStoreBySection[sectionKey] = Array.isArray(postsList) ? postsList : [];
+                    if (currentSection === sectionKey) {
+                        renderPostsForSection(sectionKey, postsStoreBySection[sectionKey]);
+                    }
+                },
+                selectSection: selectSection
+            };
+
+            const params = new URLSearchParams(window.location.search);
+            const initialSection = params.get('section') || 'growth';
+            selectSection(initialSection);
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

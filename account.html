@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - حسابي</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --primary-dark: #7d144e;
+            --accent: #b52474;
+            --bg-soft: #fff6fa;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* زينة الخلفية: قلوب ونجوم وموجة سفلية */
+        .bg-decorations {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decor-item {
+            position: absolute;
+            user-select: none;
+            animation: floatDecor 5.5s ease-in-out infinite;
+        }
+
+        .decor-star-1 {
+            top: 92px;
+            right: 11%;
+            opacity: 0.78;
+            animation-delay: 0s;
+        }
+
+        .decor-star-2 {
+            top: 155px;
+            left: 10%;
+            opacity: 0.65;
+            animation-delay: 1.2s;
+        }
+
+        .decor-heart-1 {
+            top: 225px;
+            right: 6%;
+            opacity: 0.42;
+            animation-delay: 0.6s;
+        }
+
+        .decor-heart-2 {
+            top: 265px;
+            left: 7%;
+            opacity: 0.38;
+            animation-delay: 1.8s;
+        }
+
+        .decor-heart-3 {
+            top: 56%;
+            right: 4%;
+            opacity: 0.3;
+            animation-delay: 1s;
+        }
+
+        .decor-heart-4 {
+            top: 68%;
+            left: 5%;
+            opacity: 0.3;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes floatDecor {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-6px) scale(1.05);
+            }
+        }
+
+        .bottom-wave-decor {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 110px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .account-page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 16px 56px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* الشريط العلوي */
+        .account-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .account-badge-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-1px);
+            background: #fff0f7;
+        }
+
+        .account-badge-icon {
+            background: #fde6f0;
+        }
+
+        .account-header-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* حاوية البطاقة التفاعلية */
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 4px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 390px;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 14px 32px rgba(155, 28, 99, 0.12);
+            border-radius: 24px;
+            padding: 24px 22px;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+
+        .form-container.is-switching {
+            transform: translateY(6px) scale(0.985);
+            opacity: 0.72;
+        }
+
+        .form-animated-body {
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+
+        .title {
+            text-align: center;
+            margin: 4px 0 6px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            text-align: center;
+            margin: 0 0 20px;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            margin-bottom: 14px;
+        }
+
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input {
+            width: 100%;
+            border-radius: 16px;
+            border: 1.5px solid rgba(181, 36, 116, 0.25);
+            background: #fff9fc;
+            color: var(--text-main);
+            outline: none;
+            padding: 12px 15px;
+            font-size: 0.94rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .input.has-toggle {
+            padding-left: 44px;
+        }
+
+        .input::placeholder {
+            color: #9b808e;
+            font-size: 0.88rem;
+        }
+
+        .input:focus {
+            border-color: var(--accent);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(181, 36, 116, 0.12);
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            left: 10px;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .toggle-pass-btn:hover {
+            background: #fde6f0;
+            transform: scale(1.06);
+        }
+
+        .name-field-wrap {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            margin-bottom: -13px;
+            transition: max-height 0.32s ease, opacity 0.28s ease, margin-bottom 0.32s ease;
+        }
+
+        .form-container.is-signup .name-field-wrap {
+            max-height: 70px;
+            opacity: 1;
+            margin-bottom: 0;
+        }
+
+        .page-link {
+            margin: -2px 2px 0;
+            text-align: left;
+        }
+
+        .page-link-label {
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            transition: color 0.18s ease, transform 0.18s ease;
+            display: inline-block;
+        }
+
+        .page-link-label:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+            transform: translateX(-2px);
+        }
+
+        .form-btn {
+            margin-top: 4px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: none;
+            outline: none;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(155, 28, 99, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .form-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(155, 28, 99, 0.3);
+            filter: brightness(1.03);
+        }
+
+        .form-btn:active {
+            transform: translateY(1px) scale(0.99);
+            box-shadow: 0 4px 10px rgba(155, 28, 99, 0.2);
+        }
+
+        .switch-row {
+            margin: 6px 0 0;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .switch-link {
+            margin-right: 5px;
+            font-size: 0.92rem;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            background: none;
+            border: none;
+            font-family: inherit;
+            padding: 0;
+            transition: color 0.18s ease, transform 0.18s ease;
+            display: inline-block;
+        }
+
+        .switch-link:hover {
+            color: var(--primary-dark);
+            transform: scale(1.04);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 12px;
+            color: #9a7c8b;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(181, 36, 116, 0.18);
+        }
+
+        .buttons-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .social-btn {
+            border-radius: 16px;
+            padding: 10px 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            gap: 8px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .social-btn:active {
+            transform: scale(0.985);
+        }
+
+        .apple-login-button {
+            background-color: #1f1419;
+            color: #ffffff;
+            border: 1.5px solid #1f1419;
+            box-shadow: 0 6px 14px rgba(31, 20, 25, 0.14);
+        }
+
+        .apple-login-button:hover {
+            background-color: #2e1d25;
+        }
+
+        .google-login-button {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1.5px solid rgba(181, 36, 116, 0.26);
+            box-shadow: 0 6px 14px rgba(155, 28, 99, 0.07);
+        }
+
+        .google-login-button:hover {
+            background-color: #fff6fa;
+            border-color: var(--accent);
+        }
+
+        .apple-icon,
+        .google-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .status-toast {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #fde8f2;
+            border: 1px solid rgba(155, 28, 99, 0.25);
+            color: var(--primary-dark);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+            animation: popIn 0.24s ease;
+        }
+
+        .status-toast.show {
+            display: block;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- زينة الخلفية: نجوم وقلوب صغيرة -->
+    <div class="bg-decorations" aria-hidden="true">
+        <svg class="decor-item decor-star-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffd54f" />
+        </svg>
+
+        <svg class="decor-item decor-star-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffe082" />
+        </svg>
+
+        <svg class="decor-item decor-heart-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-2" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f8bbd0" />
+        </svg>
+
+        <svg class="decor-item decor-heart-3" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-4" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+    </div>
+
+    <!-- موجة الزينة والقلوب السفلية -->
+    <div class="bottom-wave-decor" aria-hidden="true">
+        <svg width="100%" height="110" viewBox="0 0 480 110" fill="none" preserveAspectRatio="none">
+            <path d="M0 78C72 34 152 34 240 68C328 102 408 86 480 42V110H0V78Z" fill="#f7c8df" fill-opacity="0.65" />
+            <path d="M0 92C85 56 165 64 245 86C325 108 405 94 480 68V110H0V92Z" fill="#f4b6d5" fill-opacity="0.5" />
+            <g transform="translate(26, 38) rotate(-14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+            <g transform="translate(418, 42) rotate(14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+        </svg>
+    </div>
+
+    <main class="account-page">
+        <!-- الشريط العلوي -->
+        <header class="account-topbar">
+            <a href="index.html" class="back-btn" aria-label="العودة للرئيسية">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="account-header-title">حسابي</h1>
+
+            <span class="account-badge-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+                </svg>
+            </span>
+        </header>
+
+        <!-- بطاقة تسجيل الدخول / إنشاء حساب -->
+        <section class="auth-wrapper" aria-label="نموذج الحساب">
+            <div class="form-container" id="authCard">
+                <div class="form-animated-body" id="authBody">
+                    <p class="title" id="authTitle">مرحباً بعودتك</p>
+                    <p class="subtitle" id="authSubtitle">سجّل دخولك لمتابعة نمو طفلك في بصيرة</p>
+
+                    <form class="form" id="authForm">
+                        <div class="name-field-wrap" id="nameFieldWrap">
+                            <input type="text" id="fullNameInput" class="input" placeholder="الاسم الكامل" autocomplete="name" />
+                        </div>
+
+                        <div class="input-group">
+                            <input type="email" id="emailInput" class="input" placeholder="البريد الإلكتروني" required autocomplete="email" />
+                        </div>
+
+                        <div class="input-group">
+                            <input type="password" id="passwordInput" class="input has-toggle" placeholder="كلمة المرور" required autocomplete="current-password" />
+                            <button type="button" class="toggle-pass-btn" id="togglePassBtn" aria-label="إظهار أو إخفاء كلمة المرور">
+                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <p class="page-link" id="forgotWrap">
+                            <span class="page-link-label" id="forgotPasswordBtn">نسيت كلمة المرور؟</span>
+                        </p>
+
+                        <button type="submit" class="form-btn" id="submitAuthBtn">تسجيل الدخول</button>
+                    </form>
+
+                    <p class="switch-row">
+                        <span id="switchQuestion">ليس لديك حساب بعد؟</span>
+                        <button type="button" class="switch-link" id="switchModeBtn">إنشاء حساب</button>
+                    </p>
+
+                    <div class="divider">أو المتابعة عبر</div>
+
+                    <div class="buttons-container">
+                        <button type="button" class="social-btn apple-login-button" id="appleLoginBtn">
+                            <svg stroke="currentColor" fill="currentColor" stroke-width="0" class="apple-icon" viewBox="0 0 1024 1024" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M747.4 535.7c-.4-68.2 30.5-119.6 92.9-157.5-34.9-50-87.7-77.5-157.3-82.8-65.9-5.2-138 38.4-164.4 38.4-27.9 0-91.7-36.6-141.9-36.6C273.1 298.8 163 379.8 163 544.6c0 48.7 8.9 99 26.7 150.8 23.8 68.2 109.6 235.3 199.1 232.6 46.8-1.1 79.9-33.2 140.8-33.2 59.1 0 89.7 33.2 141.9 33.2 90.3-1.3 167.9-153.2 190.5-221.6-121.1-57.1-114.6-167.2-114.6-170.7zm-105.1-305c50.7-60.2 46.1-115 44.6-134.7-44.8 2.6-96.6 30.5-126.1 64.8-32.5 36.8-51.6 82.3-47.5 133.6 48.4 3.7 92.6-21.2 129-63.7z"></path>
+                            </svg>
+                            <span id="appleBtnText">تسجيل الدخول عبر Apple</span>
+                        </button>
+
+                        <button type="button" class="social-btn google-login-button" id="googleLoginBtn">
+                            <svg stroke="currentColor" fill="currentColor" stroke-width="0" version="1.1" x="0px" y="0px" class="google-icon" viewBox="0 0 48 48" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg">
+                                <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                                <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
+                                <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
+                                <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                            </svg>
+                            <span id="googleBtnText">تسجيل الدخول عبر Google</span>
+                        </button>
+                    </div>
+
+                    <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const authCard = document.getElementById('authCard');
+            const authBody = document.getElementById('authBody');
+            const authTitle = document.getElementById('authTitle');
+            const authSubtitle = document.getElementById('authSubtitle');
+            const authForm = document.getElementById('authForm');
+            const fullNameInput = document.getElementById('fullNameInput');
+            const emailInput = document.getElementById('emailInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const togglePassBtn = document.getElementById('togglePassBtn');
+            const forgotWrap = document.getElementById('forgotWrap');
+            const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+            const submitAuthBtn = document.getElementById('submitAuthBtn');
+            const switchQuestion = document.getElementById('switchQuestion');
+            const switchModeBtn = document.getElementById('switchModeBtn');
+            const appleBtnText = document.getElementById('appleBtnText');
+            const googleBtnText = document.getElementById('googleBtnText');
+            const googleLoginBtn = document.getElementById('googleLoginBtn');
+            const appleLoginBtn = document.getElementById('appleLoginBtn');
+            const statusToast = document.getElementById('statusToast');
+
+            let isSignUpMode = false;
+
+            function showMessage(msg) {
+                statusToast.textContent = msg;
+                statusToast.classList.remove('show');
+                void statusToast.offsetWidth;
+                statusToast.classList.add('show');
+            }
+
+            function renderAuthMode() {
+                authCard.classList.toggle('is-signup', isSignUpMode);
+
+                if (isSignUpMode) {
+                    authTitle.textContent = 'إنشاء حساب جديد';
+                    authSubtitle.textContent = 'انضمّي إلى بصيرة وابدئي متابعة نمو طفلك';
+                    fullNameInput.required = true;
+                    passwordInput.setAttribute('autocomplete', 'new-password');
+                    forgotWrap.style.display = 'none';
+                    submitAuthBtn.textContent = 'إنشاء حساب';
+                    switchQuestion.textContent = 'لديك حساب بالفعل؟';
+                    switchModeBtn.textContent = 'تسجيل الدخول';
+                    appleBtnText.textContent = 'المتابعة عبر Apple';
+                    googleBtnText.textContent = 'المتابعة عبر Google';
+                } else {
+                    authTitle.textContent = 'مرحباً بعودتك';
+                    authSubtitle.textContent = 'سجّل دخولك لمتابعة نمو طفلك في بصيرة';
+                    fullNameInput.required = false;
+                    passwordInput.setAttribute('autocomplete', 'current-password');
+                    forgotWrap.style.display = 'block';
+                    submitAuthBtn.textContent = 'تسجيل الدخول';
+                    switchQuestion.textContent = 'ليس لديك حساب بعد؟';
+                    switchModeBtn.textContent = 'إنشاء حساب';
+                    appleBtnText.textContent = 'تسجيل الدخول عبر Apple';
+                    googleBtnText.textContent = 'تسجيل الدخول عبر Google';
+                }
+            }
+
+            switchModeBtn.addEventListener('click', function () {
+                authCard.classList.add('is-switching');
+                authBody.style.opacity = '0';
+                authBody.style.transform = 'translateY(6px)';
+
+                setTimeout(function () {
+                    isSignUpMode = !isSignUpMode;
+                    renderAuthMode();
+                    statusToast.classList.remove('show');
+                    authBody.style.opacity = '1';
+                    authBody.style.transform = 'translateY(0)';
+                    authCard.classList.remove('is-switching');
+                }, 170);
+            });
+
+            togglePassBtn.addEventListener('click', function () {
+                const isPassword = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+            });
+
+            forgotPasswordBtn.addEventListener('click', function () {
+                const emailVal = emailInput.value.trim();
+                if (!emailVal) {
+                    showMessage('اكتب بريدك الإلكتروني أولاً لنرسل لك رابط استعادة كلمة المرور.');
+                    emailInput.focus();
+                    return;
+                }
+                if (window.BasiraApp) {
+                    window.BasiraApp.handleForgotPassword(emailVal, showMessage);
+                }
+            });
+
+            authForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const email = emailInput.value.trim();
+                const name = fullNameInput.value.trim();
+                const password = passwordInput.value;
+
+                if (window.BasiraApp) {
+                    window.BasiraApp.handleAuthSubmit({
+                        isSignUp: isSignUpMode,
+                        fullName: name,
+                        email: email,
+                        password: password,
+                        showMessage: showMessage
+                    });
+                }
+            });
+
+            googleLoginBtn.addEventListener('click', function () {
+                if (window.BasiraApp) {
+                    window.BasiraApp.handleGoogleLogin(showMessage);
+                }
+            });
+
+            appleLoginBtn.addEventListener('click', function () {
+                if (window.BasiraApp) {
+                    window.BasiraApp.handleAppleLogin(showMessage);
+                }
+            });
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

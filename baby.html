@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - عالم الطفل</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --accent: #b52474;
+            --bg-soft: #fff8fb;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* زينة الخلفية: قلوب ونجوم وموجة سفلية */
+        .bg-decorations {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decor-item {
+            position: absolute;
+            user-select: none;
+        }
+
+        .decor-star-1 {
+            top: 96px;
+            right: 12%;
+            opacity: 0.75;
+        }
+
+        .decor-star-2 {
+            top: 150px;
+            left: 11%;
+            opacity: 0.65;
+        }
+
+        .decor-heart-1 {
+            top: 220px;
+            right: 6%;
+            opacity: 0.42;
+            transform: rotate(-12deg);
+        }
+
+        .decor-heart-2 {
+            top: 255px;
+            left: 7%;
+            opacity: 0.38;
+            transform: rotate(14deg);
+        }
+
+        .decor-heart-3 {
+            top: 52%;
+            right: 4%;
+            opacity: 0.28;
+            transform: rotate(-8deg);
+        }
+
+        .decor-heart-4 {
+            top: 64%;
+            left: 5%;
+            opacity: 0.28;
+            transform: rotate(10deg);
+        }
+
+        .bottom-wave-decor {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 110px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .kids-page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 14px 96px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* الشريط العلوي */
+        .kids-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .gamepad-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .back-btn:hover,
+        .gamepad-btn:hover {
+            transform: translateY(-1px);
+            background: #fff0f7;
+        }
+
+        .kids-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* شارة الفئة العمرية */
+        .age-badge-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .age-badge {
+            background: linear-gradient(135deg, #fde4f0 0%, #f7cfe2 100%);
+            color: var(--primary);
+            border: 1px solid var(--border-soft);
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.07);
+        }
+
+        /* صورة عالم الطفل logo2.png */
+        .kids-hero {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2px 0;
+        }
+
+        .kids-hero img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            max-height: 240px;
+            object-fit: contain;
+            display: block;
+            mix-blend-mode: screen;
+            filter: contrast(1.06) drop-shadow(0 10px 18px rgba(155, 28, 99, 0.12));
+        }
+
+        /* الأزرار المستطيلة الأربعة */
+        .kids-menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .kids-rect-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 12px 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            box-shadow: 0 6px 18px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kids-rect-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 22px rgba(155, 28, 99, 0.14);
+        }
+
+        .rect-arrow {
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rect-content {
+            flex: 1;
+            text-align: right;
+        }
+
+        .rect-title {
+            margin: 0 0 3px;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .rect-desc {
+            margin: 0;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .rect-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: #fff0f7;
+            border: 1px solid rgba(181, 36, 116, 0.16);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- زينة الخلفية: نجوم وقلوب صغيرة -->
+    <div class="bg-decorations" aria-hidden="true">
+        <!-- نجمة 1 -->
+        <svg class="decor-item decor-star-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffd54f" />
+        </svg>
+
+        <!-- نجمة 2 -->
+        <svg class="decor-item decor-star-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffe082" />
+        </svg>
+
+        <!-- قلب زينة 1 -->
+        <svg class="decor-item decor-heart-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <!-- قلب زينة 2 -->
+        <svg class="decor-item decor-heart-2" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f8bbd0" />
+        </svg>
+
+        <!-- قلب زينة 3 -->
+        <svg class="decor-item decor-heart-3" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <!-- قلب زينة 4 -->
+        <svg class="decor-item decor-heart-4" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+    </div>
+
+    <!-- موجة الزينة والقلوب السفلية كما في الصورة -->
+    <div class="bottom-wave-decor" aria-hidden="true">
+        <svg width="100%" height="110" viewBox="0 0 480 110" fill="none" preserveAspectRatio="none">
+            <path d="M0 78C72 34 152 34 240 68C328 102 408 86 480 42V110H0V78Z" fill="#f7c8df" fill-opacity="0.65" />
+            <path d="M0 92C85 56 165 64 245 86C325 108 405 94 480 68V110H0V92Z" fill="#f4b6d5" fill-opacity="0.5" />
+            <!-- قلب يسار أسفل -->
+            <g transform="translate(26, 38) rotate(-14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+            <!-- قلب يمين أسفل -->
+            <g transform="translate(418, 42) rotate(14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+        </svg>
+    </div>
+
+    <main class="kids-page">
+        <!-- الشريط العلوي -->
+        <header class="kids-topbar">
+            <a href="index.html" class="back-btn" aria-label="العودة للرئيسية">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="kids-title">عالم الطفل</h1>
+
+            <a href="kids2.html" class="gamepad-btn" aria-label="الانتقال إلى عالم الطفل 2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="6" x2="10" y1="12" y2="12" />
+                    <line x1="8" x2="8" y1="10" y2="14" />
+                    <circle cx="15" cy="11" r="1" fill="currentColor" />
+                    <circle cx="18" cy="13" r="1" fill="currentColor" />
+                    <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+                </svg>
+            </a>
+        </header>
+
+        <!-- شارة الفئة العمرية -->
+        <div class="age-badge-wrap">
+            <div class="age-badge">العمر من 2 إلى 11 سنة</div>
+        </div>
+
+        <!-- صورة عالم الطفل logo2.png -->
+        <section class="kids-hero" aria-label="صورة عالم الطفل">
+            <img src="images/logo2.png" alt="عالم الطفل - بصيرة" />
+        </section>
+
+        <!-- الأزرار المستطيلة الأربعة الموجهة إلى kids2.html -->
+        <section class="kids-menu-list" aria-label="أقسام عالم الطفل">
+            <!-- 1. نمو طفلي في كل مرحلة -->
+            <a href="kids2.html?section=growth" class="kids-rect-btn">
+                <span class="rect-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </span>
+
+                <div class="rect-content">
+                    <h2 class="rect-title">نمو طفلي في كل مرحلة</h2>
+                    <p class="rect-desc">معلومات وأدلة مبسطة</p>
+                </div>
+
+                <span class="rect-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 14V7" stroke="#2e7d32" stroke-width="2.2" stroke-linecap="round" />
+                        <path d="M12 10c0-3.2-2.6-5-6-5 0 3.4 2.6 5 6 5Z" fill="#66bb6a" stroke="#2e7d32" stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="M12 11c0-2.8 2.4-4.5 5.5-4.5 0 3-2.4 4.5-5.5 4.5Z" fill="#4caf50" stroke="#2e7d32" stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="M6.5 14h11l-1.2 6.5a1.5 1.5 0 0 1-1.47 1.2H9.17a1.5 1.5 0 0 1-1.47-1.2L6.5 14Z" fill="#c87d55" stroke="#8d4e2d" stroke-width="1.6" stroke-linejoin="round" />
+                    </svg>
+                </span>
+            </a>
+
+            <!-- 2. أنشطة وتربية إيجابية -->
+            <a href="kids2.html?section=activities" class="kids-rect-btn">
+                <span class="rect-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </span>
+
+                <div class="rect-content">
+                    <h2 class="rect-title">أنشطة وتربية إيجابية</h2>
+                    <p class="rect-desc">أفكار ممتعة وهادفة</p>
+                </div>
+
+                <span class="rect-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 11h4.5a1.5 1.5 0 1 0 0-3H8V5.5A1.5 1.5 0 0 0 6.5 4H4v7Z" fill="#42a5f5" stroke="#1e88e5" stroke-width="1.4" stroke-linejoin="round" />
+                        <path d="M13 4h4.5A1.5 1.5 0 0 1 19 5.5V8h-1.5a1.5 1.5 0 1 0 0 3H19v3h-6V4Z" fill="#ffb74d" stroke="#f57c00" stroke-width="1.4" stroke-linejoin="round" />
+                        <path d="M4 13h6v6H5.5A1.5 1.5 0 0 1 4 17.5V13Z" fill="#66bb6a" stroke="#388e3c" stroke-width="1.4" stroke-linejoin="round" />
+                        <path d="M12 15h7v2.5a1.5 1.5 0 0 1-1.5 1.5H15v-1.5a1.5 1.5 0 1 0-3 0V15Z" fill="#ef5350" stroke="#c62828" stroke-width="1.4" stroke-linejoin="round" />
+                    </svg>
+                </span>
+            </a>
+
+            <!-- 3. صحة طفلي وسلامته -->
+            <a href="kids2.html?section=safety" class="kids-rect-btn">
+                <span class="rect-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </span>
+
+                <div class="rect-content">
+                    <h2 class="rect-title">صحة طفلي وسلامته</h2>
+                    <p class="rect-desc">نصائح وإرشادات مهمة</p>
+                </div>
+
+                <span class="rect-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3 4.5 6.2v5.6c0 4.8 3.2 8.9 7.5 10.2 4.3-1.3 7.5-5.4 7.5-10.2V6.2L12 3Z" fill="#f48fb1" stroke="#c2185b" stroke-width="1.7" stroke-linejoin="round" />
+                        <path d="m8.8 12.2 2.2 2.2 4.4-4.6" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+            </a>
+
+            <!-- 4. أسئلة شائعة -->
+            <a href="kids2.html?section=faq" class="kids-rect-btn">
+                <span class="rect-arrow" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m15 18-6-6 6-6" />
+                    </svg>
+                </span>
+
+                <div class="rect-content">
+                    <h2 class="rect-title">أسئلة شائعة</h2>
+                    <p class="rect-desc">إجابات لكل استفساراتك</p>
+                </div>
+
+                <span class="rect-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 4.5c-4.7 0-8.5 3.2-8.5 7.2 0 2 .9 3.8 2.4 5.1L5 20.5l3.9-1.6c1 .3 2 .5 3.1.5 4.7 0 8.5-3.2 8.5-7.2s-3.8-7.7-8.5-7.7Z" fill="#f48fb1" stroke="#ad1457" stroke-width="1.6" stroke-linejoin="round" />
+                        <circle cx="9" cy="11.8" r="1.15" fill="#ffffff" />
+                        <circle cx="12" cy="11.8" r="1.15" fill="#ffffff" />
+                        <circle cx="15" cy="11.8" r="1.15" fill="#ffffff" />
+                    </svg>
+                </span>
+            </a>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

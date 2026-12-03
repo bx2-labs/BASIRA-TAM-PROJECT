@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة بصيرة — BASIRA Admin</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#9b1c63" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #9b1c63;
+      --primary-dark: #7d144e;
+      --primary-soft: #fde7f1;
+      --primary-tint: #fff6fa;
+      --bg-canvas: #fbf6f8;
+      --surface: #ffffff;
+      --surface-muted: #fcf8fa;
+      --border: #ecd7e2;
+      --border-strong: #dfb7cb;
+      --ink: #2d1b24;
+      --ink-muted: #6e5260;
+      --ok-bg: #eaf7ef;
+      --ok-ink: #17663a;
+      --warn-bg: #fff5df;
+      --warn-ink: #875000;
+      --info-bg: #ebf2ff;
+      --info-ink: #1b4a8f;
+      --bad-bg: #fdecef;
+      --bad-ink: #981d29;
+      --radius: 14px;
+      --shadow-sm: 0 2px 10px rgba(45, 27, 36, 0.04);
+      --shadow-md: 0 8px 24px rgba(155, 28, 99, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* شاشة التحقق من الصلاحية / تسجيل دخول الأدمن */
+    .gate-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: linear-gradient(180deg, var(--primary-tint) 0%, var(--primary-soft) 100%);
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gate-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gate-brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: var(--primary-tint);
+      border: 1px solid var(--border);
+    }
+
+    .gate-brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .gate-brand p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .ctrl-input,
+    .ctrl-select,
+    .ctrl-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ctrl-textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.7;
+    }
+
+    .ctrl-input:focus,
+    .ctrl-select:focus,
+    .ctrl-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(155, 28, 99, 0.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: #fbd6e7;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .btn-danger {
+      background: var(--bad-bg);
+      color: var(--bad-ink);
+      border-color: #f3c4cb;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fadadd;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    /* الهيكل الرئيسي للوحة الإدارة */
+    .admin-shell {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      object-fit: contain;
+      background: var(--primary-tint);
+      border: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .sidebar-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--primary-tint);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--border);
+    }
+
+    .nav-count {
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-identity {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      padding: 0 4px;
+      word-break: break-word;
+    }
+
+    .admin-identity strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.86rem;
+    }
+
+    /* المحتوى الرئيسي */
+    .workspace {
+      padding: 22px 24px 42px;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-heading h2 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .topbar-heading p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* شريط الإشعار الداخلي للأدمن */
+    .admin-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 1000;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-right: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 11px 16px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink);
+      max-width: 380px;
+      display: none;
+    }
+
+    .admin-toast.show {
+      display: block;
+    }
+
+    /* بطاقات الإحصاءات */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* لوحات الأقسام */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filters-row .ctrl-input,
+    .filters-row .ctrl-select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    .filters-row .search-grow {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    /* الجداول النظيفة */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      background: var(--surface);
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-weight: 800;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fffafd;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st-pending { background: var(--warn-bg); color: var(--warn-ink); }
+    .st-confirmed { background: var(--ok-bg); color: var(--ok-ink); }
+    .st-rescheduled { background: var(--info-bg); color: var(--info-ink); }
+    .st-cancelled,
+    .st-rejected { background: var(--bad-bg); color: var(--bad-ink); }
+    .st-published { background: var(--ok-bg); color: var(--ok-ink); }
+    .st-draft { background: #f2edf0; color: #5f4b56; }
+
+    /* قسم المنشورات: نموذج التحرير + القائمة */
+    .posts-split {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .images-manager {
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-muted);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .images-thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .thumb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .thumb-card img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: var(--primary-tint);
+    }
+
+    .thumb-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .thumb-actions button {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .thumb-actions button.del-thumb {
+      color: var(--bad-ink);
+      background: var(--bad-bg);
+    }
+
+    .post-list-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .post-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 27, 36, 0.45);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .user-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mini-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.83rem;
+      background: var(--surface);
+    }
+
+    /* استجابة الشاشات الصغيرة */
+    .mobile-tabs {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .admin-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-tabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 10px 12px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+
+      .mobile-tabs .nav-btn {
+        width: auto;
+        white-space: nowrap;
+        padding: 7px 12px;
+        font-size: 0.82rem;
+      }
+
+      .workspace {
+        padding: 16px 14px 36px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .posts-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .grid-2,
+      .user-detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- بوابة التحقق من صلاحية الأدمن -->
+  <section class="gate-shell" id="adminGate">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <img src="images/logo.png" alt="شعار بصيرة" />
+        <div>
+          <h1>لوحة تحكم بصيرة</h1>
+          <p>إدارة الحجوزات والمحتوى ومتابعة الحسابات</p>
+        </div>
+      </div>
+
+      <div id="gateLoadingState">
+        <p style="font-size:0.9rem;color:var(--ink-muted);">جاري التحقق من الجلسة وصلاحية الإدارة...</p>
+      </div>
+
+      <form class="form-stack hidden" id="adminLoginForm">
+        <div>
+          <label class="field-label" for="adminEmailInput">البريد الإلكتروني للأدمن</label>
+          <input type="email" id="adminEmailInput" class="ctrl-input" required autocomplete="email" placeholder="admin@basira.app" />
+        </div>
+        <div>
+          <label class="field-label" for="adminPasswordInput">كلمة المرور</label>
+          <input type="password" id="adminPasswordInput" class="ctrl-input" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="adminLoginBtn">تسجيل الدخول للوحة الإدارة</button>
+        <a href="index.html" class="btn btn-outline">العودة إلى الرئيسية</a>
+      </form>
+
+      <div class="form-stack hidden" id="adminDeniedState">
+        <div class="notice-box" style="margin-top:0;">
+          هذا الحساب مسجل بصلاحية مستخدم عادي (<span id="deniedRoleLabel">parent</span>) ولا يملك صلاحية الوصول إلى لوحة الإدارة.
+        </div>
+        <a href="index.html" class="btn btn-primary">الانتقال إلى التطبيق</a>
+        <button type="button" class="btn btn-outline" id="deniedLogoutBtn">تسجيل الخروج والتبديل لحساب آخر</button>
+      </div>
+
+      <div class="notice-box hidden" id="gateMessage"></div>
+    </div>
+  </section>
+
+  <!-- واجهة لوحة التحكم الكاملة (تظهر فقط لحساب role = 'admin') -->
+  <div class="hidden" id="adminWorkspaceWrap">
+    <!-- تنقل الشاشات الصغيرة -->
+    <nav class="mobile-tabs" aria-label="أقسام لوحة التحكم">
+      <button type="button" class="nav-btn active" data-tab="bookings">الحجوزات</button>
+      <button type="button" class="nav-btn" data-tab="posts">الأنشطة والمحتوى</button>
+      <button type="button" class="nav-btn" data-tab="users">المستخدمون</button>
+      <a href="index.html" class="nav-btn" style="text-decoration:none;">الموقع</a>
+    </nav>
+
+    <div class="admin-shell">
+      <aside class="sidebar" aria-label="القائمة الجانبية">
+        <div class="sidebar-brand">
+          <img src="images/logo.png" alt="بصيرة" />
+          <div>
+            <div class="sidebar-title">إدارة بصيرة</div>
+            <div class="sidebar-sub">BASIRA Control</div>
+          </div>
+        </div>
+
+        <div class="nav-list">
+          <button type="button" class="nav-btn active" data-tab="bookings">
+            <span>إدارة الحجوزات</span>
+            <span class="nav-count" id="navCountPending">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="posts">
+            <span>الأنشطة والمحتوى</span>
+            <span class="nav-count" id="navCountPosts">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="users">
+            <span>المستخدمون والملفات</span>
+            <span class="nav-count" id="navCountUsers">0</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="admin-identity">
+            <strong id="sidebarAdminName">الإدارة</strong>
+            <span id="sidebarAdminEmail">--</span>
+          </div>
+          <a href="index.html" class="btn btn-soft btn-sm">معاينة التطبيق</a>
+          <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">تسجيل الخروج</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="topbar-heading">
+            <h2 id="sectionHeadingTitle">إدارة الحجوزات</h2>
+            <p id="sectionHeadingDesc">مراجعة مواعيد الأمهات وتحديث حالتها وإرسال الملاحظات المباشرة</p>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="refreshAllBtn">تحديث البيانات</button>
+            <button type="button" class="btn btn-soft btn-sm" id="mobileLogoutBtn">خروج</button>
+          </div>
+        </header>
+
+        <!-- ملخصات وإحصاءات سريعة -->
+        <section class="kpi-grid" aria-label="ملخص الإحصاءات">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي الحجوزات</div>
+            <div class="kpi-value" id="kpiTotalBookings">0</div>
+            <div class="kpi-sub" id="kpiBookingsBreakdown">قيد المراجعة: 0 • مقبول: 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">مؤجلة / ملغاة</div>
+            <div class="kpi-value" id="kpiOtherBookings">0</div>
+            <div class="kpi-sub" id="kpiOtherBreakdown">مؤجل: 0 • ملغى: 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">المنشورات والأنشطة</div>
+            <div class="kpi-value" id="kpiTotalPosts">0</div>
+            <div class="kpi-sub" id="kpiPostsBreakdown">منشور: 0 • مسودة: 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">الحسابات المسجلة</div>
+            <div class="kpi-value" id="kpiTotalUsers">0</div>
+            <div class="kpi-sub">ملفات الأمهات والأطفال</div>
+          </div>
+        </section>
+
+        <!-- القسم 1: إدارة الحجوزات -->
+        <section id="tabPanelBookings" class="tab-section">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">سجل الحجوزات والمواعيد</h3>
+            </div>
+
+            <div class="filters-row">
+              <select class="ctrl-select" id="bookingStatusFilter" aria-label="تصفية حسب الحالة">
+                <option value="all">كل الحالات</option>
+                <option value="pending">قيد المراجعة</option>
+                <option value="confirmed">مقبول</option>
+                <option value="rescheduled">مؤجّل</option>
+                <option value="cancelled">ملغى / مرفوض</option>
+              </select>
+
+              <input type="date" class="ctrl-input" id="bookingDateFilter" aria-label="تصفية حسب التاريخ" />
+
+              <input type="search" class="ctrl-input search-grow" id="bookingSearchInput" placeholder="بحث باسم الأم، البريد، الخدمة أو الملاحظة..." />
+
+              <button type="button" class="btn btn-outline btn-sm" id="clearBookingFiltersBtn">إعادة ضبط</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الزبونة</th>
+                    <th>الخدمة / التخصص</th>
+                    <th>التاريخ والوقت</th>
+                    <th>الحالة</th>
+                    <th>ملاحظة الإدارة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="bookingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- القسم 2: إدارة ونشر الأنشطة والمحتوى -->
+        <section id="tabPanelPosts" class="tab-section hidden">
+          <div class="posts-split">
+            <!-- نموذج إضافة / تعديل منشور -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title" id="postFormHeading">إضافة نشاط / مقال جديد</h3>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="cancelPostEditBtn">إلغاء التعديل</button>
+              </div>
+
+              <form class="form-stack" id="postEditorForm">
+                <input type="hidden" id="editingPostId" />
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label" for="postPageType">الصفحة المستهدفة</label>
+                    <select class="ctrl-select" id="postPageType" required>
+                      <option value="mom2">رفيق الأم (mom2)</option>
+                      <option value="kids2">عالم الطفل (kids2)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="postSectionKey">القسم / المحور</label>
+                    <select class="ctrl-select" id="postSectionKey" required></select>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label" for="postStatus">حالة النشر</label>
+                    <select class="ctrl-select" id="postStatus" required>
+                      <option value="published">منشور (يظهر للمستخدمين)</option>
+                      <option value="draft">مسودة (مخفي حالياً)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="postTitle">عنوان المنشور</label>
+                    <input type="text" class="ctrl-input" id="postTitle" required placeholder="مثال: خطوات بناء روتين نوم هادئ" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label" for="postExcerpt">ملخص قصير (اختياري)</label>
+                  <input type="text" class="ctrl-input" id="postExcerpt" placeholder="سطر تمهيدي يظهر في بطاقة المنشور" />
+                </div>
+
+                <div>
+                  <label class="field-label" for="postBody">نص المقال أو النشاط</label>
+                  <textarea class="ctrl-textarea" id="postBody" required placeholder="اكتب تفاصيل النشاط أو الإرشادات كاملة هنا..."></textarea>
+                </div>
+
+                <div class="images-manager">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span class="field-label" style="margin:0;">صور المنشور (متعددة وقابلة للترتيب)</span>
+                    <label class="btn btn-soft btn-sm" for="postImageFilesInput" style="cursor:pointer;">
+                      رفع صور من الجهاز
+                    </label>
+                    <input type="file" id="postImageFilesInput" accept="image/*" multiple class="hidden" />
+                  </div>
+
+                  <div style="display:flex;gap:8px;">
+                    <input type="url" class="ctrl-input" id="postImageUrlInput" placeholder="أو أضف رابط صورة مباشر (https://...)" />
+                    <button type="button" class="btn btn-outline btn-sm" id="addImageUrlBtn">إضافة</button>
+                  </div>
+
+                  <div id="uploadProgressNote" style="font-size:0.78rem;color:var(--primary);font-weight:700;" class="hidden"></div>
+                  <div class="images-thumbs" id="postImagesThumbs"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="savePostBtn">نشر وحفظ المحتوى</button>
+              </form>
+            </div>
+
+            <!-- قائمة المنشورات الحالية -->
+            <div class="panel">
+              <div class="panel-head">
+                <h3 class="panel-title">المنشورات الحالية</h3>
+              </div>
+
+              <div class="filters-row">
+                <select class="ctrl-select" id="postsFilterPage" aria-label="تصفية الصفحة">
+                  <option value="all">كل الصفحات</option>
+                  <option value="mom2">رفيق الأم (mom2)</option>
+                  <option value="kids2">عالم الطفل (kids2)</option>
+                </select>
+                <select class="ctrl-select" id="postsFilterStatus" aria-label="تصفية حالة النشر">
+                  <option value="all">كل الحالات</option>
+                  <option value="published">منشور</option>
+                  <option value="draft">مسودة</option>
+                </select>
+              </div>
+
+              <div class="post-list-stack" id="adminPostsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- القسم 3: إدارة المستخدمين والملفات -->
+        <section id="tabPanelUsers" class="tab-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h3 class="panel-title">ملفات الأمهات والحسابات المسجلة</h3>
+            </div>
+
+            <div class="filters-row">
+              <input type="search" class="ctrl-input search-grow" id="usersSearchInput" placeholder="بحث بالاسم، البريد، الهاتف، الحالة الاجتماعية أو أعمار الأطفال..." />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>الاسم والبريد</th>
+                    <th>الهاتف والعمر</th>
+                    <th>الأطفال والمرحلة</th>
+                    <th>الحالة الاجتماعية والمعرفية</th>
+                    <th>الدور والحجوزات</th>
+                    <th>التفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل حالة الحجز -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>مراجعة وتحديث الحجز</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeBookingModalBtn">إغلاق</button>
+      </div>
+
+      <div id="bookingModalMeta" style="font-size:0.86rem;background:var(--surface-muted);padding:10px 12px;border-radius:10px;border:1px solid var(--border);"></div>
+
+      <form class="form-stack" id="bookingUpdateForm">
+        <input type="hidden" id="editBookingId" />
+
+        <div>
+          <label class="field-label" for="editBookingStatus">حالة الحجز الجديدة</label>
+          <select class="ctrl-select" id="editBookingStatus" required>
+            <option value="pending">قيد المراجعة</option>
+            <option value="confirmed">مقبول (تأكيد الحجز)</option>
+            <option value="rescheduled">مؤجّل (تغيير الموعد)</option>
+            <option value="cancelled">ملغى / مرفوض</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="editBookingDate">تاريخ الموعد</label>
+            <input type="date" class="ctrl-input" id="editBookingDate" required />
+          </div>
+          <div>
+            <label class="field-label" for="editBookingTime">الوقت</label>
+            <input type="text" class="ctrl-input" id="editBookingTime" required placeholder="11:00" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="editAdminNote">ملاحظة الإدارة للزبونة</label>
+          <textarea class="ctrl-textarea" id="editAdminNote" style="min-height:85px;" placeholder="تظهر هذه الملاحظة مع إشعار تحديث الحجز داخل حساب الزبونة..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="saveBookingStatusBtn">حفظ وإرسال التحديث للزبونة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة عرض ملف المستخدم وحجوزاته وأنشطته -->
+  <div class="modal-backdrop" id="userModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="userModalName">ملف المستخدم</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeUserModalBtn">إغلاق</button>
+      </div>
+      <div id="userModalContent" class="form-stack"></div>
+    </div>
+  </div>
+
+  <div class="admin-toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="basira-backend.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const SECTION_OPTIONS = {
+        mom2: [
+          { key: 'physical', label: 'النمو الجسمي والحركي' },
+          { key: 'emotional', label: 'النمو النفسي والانفعالي' },
+          { key: 'cognitive', label: 'النمو المعرفي والعقلي' },
+          { key: 'social', label: 'النمو الاجتماعي' }
+        ],
+        kids2: [
+          { key: 'growth', label: 'نمو طفلي في كل مرحلة' },
+          { key: 'activities', label: 'أنشطة وتربية إيجابية' },
+          { key: 'safety', label: 'صحة طفلي وسلامته' },
+          { key: 'faq', label: 'أسئلة شائعة' }
+        ]
+      };
+
+      const TAB_META = {
+        bookings: {
+          title: 'إدارة الحجوزات',
+          desc: 'مراجعة مواعيد الأمهات وتحديث حالتها وإرسال الملاحظات المباشرة'
+        },
+        posts: {
+          title: 'إدارة ونشر الأنشطة والمحتوى',
+          desc: 'إضافة وتعديل وحذف المقالات والأنشطة متعددة الصور في رفيق الأم وعالم الطفل'
+        },
+        users: {
+          title: 'إدارة المستخدمين والملفات',
+          desc: 'متابعة ملفات الأمهات وبيانات الأطفال والحجوزات والأنشطة المرتبطة'
+        }
+      };
+
+      const state = {
+        adminUser: null,
+        adminProfile: null,
+        activeTab: 'bookings',
+        bookings: [],
+        posts: [],
+        users: [],
+        activitiesByUser: {},
+        editorImages: []
+      };
+
+      const esc = function (s) {
+        return window.BasiraApp ? window.BasiraApp.escapeHTML(s) : String(s || '');
+      };
+
+      function showToast(msg) {
+        const el = document.getElementById('adminToast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 3600);
+      }
+
+      function sectionLabel(pageType, sectionKey) {
+        const list = SECTION_OPTIONS[pageType] || [];
+        const found = list.find(function (x) { return x.key === sectionKey; });
+        return found ? found.label : sectionKey;
+      }
+
+      function populateSectionDropdown(pageType, selectedKey) {
+        const select = document.getElementById('postSectionKey');
+        const items = SECTION_OPTIONS[pageType] || SECTION_OPTIONS.mom2;
+        select.innerHTML = '';
+        items.forEach(function (item) {
+          const opt = document.createElement('option');
+          opt.value = item.key;
+          opt.textContent = item.label;
+          if (selectedKey && item.key === selectedKey) opt.selected = true;
+          select.appendChild(opt);
+        });
+      }
+
+      function switchTab(tabKey) {
+        state.activeTab = tabKey;
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabKey);
+        });
+
+        document.getElementById('tabPanelBookings').classList.toggle('hidden', tabKey !== 'bookings');
+        document.getElementById('tabPanelPosts').classList.toggle('hidden', tabKey !== 'posts');
+        document.getElementById('tabPanelUsers').classList.toggle('hidden', tabKey !== 'users');
+
+        const meta = TAB_META[tabKey] || TAB_META.bookings;
+        document.getElementById('sectionHeadingTitle').textContent = meta.title;
+        document.getElementById('sectionHeadingDesc').textContent = meta.desc;
+      }
+
+      function renderKPIs() {
+        const totalB = state.bookings.length;
+        const pendingB = state.bookings.filter(function (b) { return b.status === 'pending'; }).length;
+        const confirmedB = state.bookings.filter(function (b) { return b.status === 'confirmed'; }).length;
+        const reschedB = state.bookings.filter(function (b) { return b.status === 'rescheduled'; }).length;
+        const cancelB = state.bookings.filter(function (b) { return b.status === 'cancelled' || b.status === 'rejected'; }).length;
+
+        const totalP = state.posts.length;
+        const pubP = state.posts.filter(function (p) { return p.status === 'published' && p.is_published; }).length;
+        const draftP = totalP - pubP;
+
+        document.getElementById('kpiTotalBookings').textContent = totalB;
+        document.getElementById('kpiBookingsBreakdown').textContent = 'قيد المراجعة: ' + pendingB + ' • مقبول: ' + confirmedB;
+        document.getElementById('kpiOtherBookings').textContent = reschedB + cancelB;
+        document.getElementById('kpiOtherBreakdown').textContent = 'مؤجل: ' + reschedB + ' • ملغى: ' + cancelB;
+        document.getElementById('kpiTotalPosts').textContent = totalP;
+        document.getElementById('kpiPostsBreakdown').textContent = 'منشور: ' + pubP + ' • مسودة: ' + draftP;
+        document.getElementById('kpiTotalUsers').textContent = state.users.length;
+
+        document.getElementById('navCountPending').textContent = pendingB;
+        document.getElementById('navCountPosts').textContent = totalP;
+        document.getElementById('navCountUsers').textContent = state.users.length;
+      }
+
+      function renderBookingsTable() {
+        const statusFilter = document.getElementById('bookingStatusFilter').value;
+        const dateFilter = document.getElementById('bookingDateFilter').value;
+        const q = document.getElementById('bookingSearchInput').value.trim().toLowerCase();
+        const tbody = document.getElementById('bookingsTableBody');
+
+        const filtered = state.bookings.filter(function (b) {
+          if (statusFilter !== 'all') {
+            if (statusFilter === 'cancelled') {
+              if (b.status !== 'cancelled' && b.status !== 'rejected') return false;
+            } else if (b.status !== statusFilter) {
+              return false;
+            }
+          }
+          if (dateFilter && b.booking_date !== dateFilter) return false;
+          if (q) {
+            const prof = b.profiles || {};
+            const hay = [
+              prof.full_name, prof.email, prof.phone,
+              b.service_title, b.notes, b.admin_note, b.booking_date, b.booking_time
+            ].filter(Boolean).join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">لا توجد حجوزات مطابقة للتصفية الحالية.</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (b) {
+          const prof = b.profiles || {};
+          const stLabel = window.BasiraApp.getStatusLabel(b.status);
+          return (
+            '<tr>' +
+              '<td>' +
+                '<strong>' + esc(prof.full_name || 'بدون اسم') + '</strong>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(prof.email || '') + (prof.phone ? ' • ' + esc(prof.phone) : '') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div>' + esc(b.service_title || b.service_type) + '</div>' +
+                (b.notes ? '<div style="font-size:0.78rem;color:var(--ink-muted);">ملاحظة الأم: ' + esc(b.notes) + '</div>' : '') +
+              '</td>' +
+              '<td>' +
+                '<div><strong>' + esc(b.booking_date) + '</strong></div>' +
+                '<div style="font-size:0.8rem;color:var(--ink-muted);">الساعة ' + esc(b.booking_time) + '</div>' +
+              '</td>' +
+              '<td><span class="badge st-' + esc(b.status) + '">' + esc(stLabel) + '</span></td>' +
+              '<td style="max-width:220px;">' + (b.admin_note ? esc(b.admin_note) : '<span style="color:var(--ink-muted);">—</span>') + '</td>' +
+              '<td><button type="button" class="btn btn-soft btn-sm edit-booking-btn" data-id="' + esc(b.id) + '">مراجعة / تحديث</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        tbody.querySelectorAll('.edit-booking-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openBookingModal(btn.getAttribute('data-id'));
+          });
+        });
+      }
+
+      function openBookingModal(bookingId) {
+        const b = state.bookings.find(function (item) { return item.id === bookingId; });
+        if (!b) return;
+        const prof = b.profiles || {};
+
+        document.getElementById('editBookingId').value = b.id;
+        document.getElementById('editBookingStatus').value = b.status === 'rejected' ? 'cancelled' : (b.status || 'pending');
+        document.getElementById('editBookingDate').value = b.booking_date || '';
+        document.getElementById('editBookingTime').value = b.booking_time || '';
+        document.getElementById('editAdminNote').value = b.admin_note || '';
+
+        document.getElementById('bookingModalMeta').innerHTML =
+          '<div><strong>الزبونة:</strong> ' + esc(prof.full_name || 'بدون اسم') + ' (' + esc(prof.email || '--') + ')</div>' +
+          '<div><strong>الخدمة:</strong> ' + esc(b.service_title) + '</div>' +
+          (prof.phone ? '<div><strong>الهاتف:</strong> ' + esc(prof.phone) + '</div>' : '');
+
+        document.getElementById('bookingModal').classList.add('open');
+      }
+
+      function renderEditorImages() {
+        const host = document.getElementById('postImagesThumbs');
+        if (!state.editorImages.length) {
+          host.innerHTML = '<div style="font-size:0.8rem;color:var(--ink-muted);">لم يتم إضافة صور بعد.</div>';
+          return;
+        }
+
+        host.innerHTML = state.editorImages.map(function (url, idx) {
+          return (
+            '<div class="thumb-card">' +
+              '<img src="' + esc(url) + '" alt="صورة ' + (idx + 1) + '" />' +
+              '<div class="thumb-actions">' +
+                '<button type="button" data-move="up" data-idx="' + idx + '" title="تقديم">◀</button>' +
+                '<button type="button" data-move="down" data-idx="' + idx + '" title="تأخير">▶</button>' +
+                '<button type="button" class="del-thumb" data-del="' + idx + '" title="حذف">✕</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        host.querySelectorAll('button[data-move]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-idx'), 10);
+            const dir = btn.getAttribute('data-move');
+            const target = dir === 'up' ? idx - 1 : idx + 1;
+            if (target < 0 || target >= state.editorImages.length) return;
+            const tmp = state.editorImages[idx];
+            state.editorImages[idx] = state.editorImages[target];
+            state.editorImages[target] = tmp;
+            renderEditorImages();
+          });
+        });
+
+        host.querySelectorAll('button[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-del'), 10);
+            state.editorImages.splice(idx, 1);
+            renderEditorImages();
+          });
+        });
+      }
+
+      function resetPostForm() {
+        document.getElementById('editingPostId').value = '';
+        document.getElementById('postFormHeading').textContent = 'إضافة نشاط / مقال جديد';
+        document.getElementById('savePostBtn').textContent = 'نشر وحفظ المحتوى';
+        document.getElementById('cancelPostEditBtn').classList.add('hidden');
+        document.getElementById('postPageType').value = 'mom2';
+        populateSectionDropdown('mom2');
+        document.getElementById('postStatus').value = 'published';
+        document.getElementById('postTitle').value = '';
+        document.getElementById('postExcerpt').value = '';
+        document.getElementById('postBody').value = '';
+        state.editorImages = [];
+        renderEditorImages();
+      }
+
+      function loadPostIntoForm(postId) {
+        const p = state.posts.find(function (item) { return item.id === postId; });
+        if (!p) return;
+
+        document.getElementById('editingPostId').value = p.id;
+        document.getElementById('postFormHeading').textContent = 'تعديل المنشور';
+        document.getElementById('savePostBtn').textContent = 'حفظ التعديلات';
+        document.getElementById('cancelPostEditBtn').classList.remove('hidden');
+        document.getElementById('postPageType').value = p.page_type;
+        populateSectionDropdown(p.page_type, p.section_key);
+        document.getElementById('postStatus').value = p.status || (p.is_published ? 'published' : 'draft');
+        document.getElementById('postTitle').value = p.title || '';
+        document.getElementById('postExcerpt').value = p.excerpt || '';
+        document.getElementById('postBody').value = p.body || '';
+        state.editorImages = Array.isArray(p.images) ? p.images.slice() : [];
+        renderEditorImages();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderAdminPosts() {
+        const pageFilter = document.getElementById('postsFilterPage').value;
+        const statusFilter = document.getElementById('postsFilterStatus').value;
+        const container = document.getElementById('adminPostsList');
+
+        const filtered = state.posts.filter(function (p) {
+          if (pageFilter !== 'all' && p.page_type !== pageFilter) return false;
+          if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="empty-state">لا توجد منشورات في هذا التصنيف حالياً.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered.map(function (p) {
+          const imgsCount = Array.isArray(p.images) ? p.images.length : 0;
+          const pageLabel = p.page_type === 'mom2' ? 'رفيق الأم' : 'عالم الطفل';
+          const secLabel = sectionLabel(p.page_type, p.section_key);
+          const isPub = p.status === 'published' && p.is_published;
+          return (
+            '<div class="post-list-card">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                '<span class="badge ' + (isPub ? 'st-published' : 'st-draft') + '">' + (isPub ? 'منشور' : 'مسودة') + '</span>' +
+                '<span style="font-size:0.78rem;color:var(--ink-muted);font-weight:700;">' + esc(pageLabel) + ' • ' + esc(secLabel) + ' • ' + imgsCount + ' صور</span>' +
+              '</div>' +
+              '<div style="font-weight:800;font-size:0.95rem;">' + esc(p.title) + '</div>' +
+              (p.excerpt ? '<div style="font-size:0.82rem;color:var(--ink-muted);">' + esc(p.excerpt) + '</div>' : '') +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">' +
+                '<button type="button" class="btn btn-soft btn-sm edit-post-btn" data-id="' + esc(p.id) + '">تعديل</button>' +
+                '<button type="button" class="btn btn-danger btn-sm delete-post-btn" data-id="' + esc(p.id) + '">حذف</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        container.querySelectorAll('.edit-post-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            loadPostIntoForm(btn.getAttribute('data-id'));
+          });
+        });
+
+        container.querySelectorAll('.delete-post-btn').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            const id = btn.getAttribute('data-id');
+            if (!window.confirm('هل أنت متأكد من حذف هذا المنشور نهائياً؟')) return;
+            const client = window.BasiraApp.getClient();
+            const { error } = await client.from('posts').delete().eq('id', id);
+            if (error) {
+              showToast('تعذّر حذف المنشور: ' + error.message);
+              return;
+            }
+            showToast('تم حذف المنشور بنجاح.');
+            await fetchAllAdminData();
+          });
+        });
+      }
+
+      function renderUsersTable() {
+        const q = document.getElementById('usersSearchInput').value.trim().toLowerCase();
+        const tbody = document.getElementById('usersTableBody');
+
+        const bookingCountByUser = {};
+        state.bookings.forEach(function (b) {
+          bookingCountByUser[b.user_id] = (bookingCountByUser[b.user_id] || 0) + 1;
+        });
+
+        const filtered = state.users.filter(function (u) {
+          if (!q) return true;
+          const hay = [
+            u.full_name, u.email, u.phone, u.marital_status,
+            u.children_preset, u.children_ages, u.education_level, u.child_age_stage
+          ].filter(Boolean).join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">لا توجد حسابات مطابقة للبحث.</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (u) {
+          const bCount = bookingCountByUser[u.id] || 0;
+          return (
+            '<tr>' +
+              '<td>' +
+                '<strong>' + esc(u.full_name || 'بدون اسم') + '</strong>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.email || '--') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div>' + esc(u.phone || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + (u.age ? esc(u.age) + ' سنة' : '') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div>' + esc(u.children_preset || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.children_ages || '') + (u.child_age_stage ? ' • مرحلة ' + esc(u.child_age_stage) : '') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div>' + esc(u.marital_status || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc([u.education_level, u.education_year].filter(Boolean).join(' - ') || '') + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<span class="badge ' + (u.role === 'admin' ? 'st-confirmed' : 'st-draft') + '">' + (u.role === 'admin' ? 'أدمن' : 'أم / مستخدمة') + '</span>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:3px;">الحجوزات: ' + bCount + '</div>' +
+              '</td>' +
+              '<td><button type="button" class="btn btn-soft btn-sm view-user-btn" data-id="' + esc(u.id) + '">عرض الملف</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        tbody.querySelectorAll('.view-user-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openUserModal(btn.getAttribute('data-id'));
+          });
+        });
+      }
+
+      async function openUserModal(userId) {
+        const u = state.users.find(function (x) { return x.id === userId; });
+        if (!u) return;
+
+        document.getElementById('userModalName').textContent = u.full_name || u.email || 'ملف المستخدمة';
+        const contentEl = document.getElementById('userModalContent');
+        const userBookings = state.bookings.filter(function (b) { return b.user_id === userId; });
+
+        const client = window.BasiraApp.getClient();
+        const { data: acts } = await client
+          .from('user_activities')
+          .select('*')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(15);
+
+        const bookingsHtml = userBookings.length
+          ? userBookings.map(function (b) {
+              return (
+                '<div class="mini-item">' +
+                  '<strong>' + esc(b.service_title) + '</strong> — ' +
+                  '<span class="badge st-' + esc(b.status) + '">' + esc(window.BasiraApp.getStatusLabel(b.status)) + '</span>' +
+                  '<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:3px;">' + esc(b.booking_date) + ' • ' + esc(b.booking_time) + '</div>' +
+                  (b.admin_note ? '<div style="font-size:0.78rem;margin-top:3px;">ملاحظة الإدارة: ' + esc(b.admin_note) + '</div>' : '') +
+                '</div>'
+              );
+            }).join('')
+          : '<div class="empty-state">لا توجد حجوزات لهذا الحساب.</div>';
+
+        const actsHtml = (acts && acts.length)
+          ? acts.map(function (a) {
+              return (
+                '<div class="mini-item" style="display:flex;justify-content:space-between;gap:8px;">' +
+                  '<span><strong>' + esc(a.title) + '</strong> <small style="color:var(--ink-muted);">(' + esc(a.category) + ')</small></span>' +
+                  '<span style="font-size:0.76rem;color:var(--ink-muted);white-space:nowrap;">' + esc(window.BasiraApp.formatArabicDateTime(a.created_at)) + '</span>' +
+                '</div>'
+              );
+            }).join('')
+          : '<div class="empty-state">لا توجد أنشطة مسجلة لهذا الحساب.</div>';
+
+        contentEl.innerHTML =
+          '<div class="user-detail-grid">' +
+            '<div><strong>البريد:</strong> ' + esc(u.email || '—') + '</div>' +
+            '<div><strong>الهاتف:</strong> ' + esc(u.phone || '—') + '</div>' +
+            '<div><strong>العمر:</strong> ' + esc(u.age || '—') + '</div>' +
+            '<div><strong>الحالة الاجتماعية:</strong> ' + esc(u.marital_status || '—') + '</div>' +
+            '<div><strong>الأطفال:</strong> ' + esc(u.children_preset || '—') + '</div>' +
+            '<div><strong>أعمار الأطفال:</strong> ' + esc(u.children_ages || '—') + '</div>' +
+            '<div><strong>ملاحظة الأطفال:</strong> ' + esc(u.children_manual_note || '—') + '</div>' +
+            '<div><strong>مرحلة النمو المختارة:</strong> ' + esc(u.child_age_stage || '—') + '</div>' +
+            '<div><strong>المستوى المعرفي:</strong> ' + esc([u.education_level, u.education_year].filter(Boolean).join(' - ') || '—') + '</div>' +
+            '<div><strong>ملاحظة تعليمية:</strong> ' + esc(u.education_custom || '—') + '</div>' +
+          '</div>' +
+          '<div style="font-weight:800;color:var(--primary);font-size:0.9rem;">الحجوزات (' + userBookings.length + ')</div>' +
+          '<div class="mini-list">' + bookingsHtml + '</div>' +
+          '<div style="font-weight:800;color:var(--primary);font-size:0.9rem;">سجل النشاط الأخير</div>' +
+          '<div class="mini-list">' + actsHtml + '</div>';
+
+        document.getElementById('userModal').classList.add('open');
+      }
+
+      async function fetchAllAdminData() {
+        const client = window.BasiraApp.getClient();
+        if (!client) return;
+
+        const [bookingsRes, postsRes, usersRes] = await Promise.all([
+          client
+            .from('bookings')
+            .select('*, profiles(full_name, email, phone)')
+            .order('booking_date', { ascending: false })
+            .order('created_at', { ascending: false }),
+          client
+            .from('posts')
+            .select('*')
+            .order('created_at', { ascending: false }),
+          client
+            .from('profiles')
+            .select('*')
+            .order('created_at', { ascending: false })
+        ]);
+
+        if (!bookingsRes.error && Array.isArray(bookingsRes.data)) {
+          state.bookings = bookingsRes.data;
+        }
+        if (!postsRes.error && Array.isArray(postsRes.data)) {
+          state.posts = postsRes.data;
+        }
+        if (!usersRes.error && Array.isArray(usersRes.data)) {
+          state.users = usersRes.data;
+        }
+
+        renderKPIs();
+        renderBookingsTable();
+        renderAdminPosts();
+        renderUsersTable();
+      }
+
+      async function uploadPostImages(files) {
+        const client = window.BasiraApp.getClient();
+        if (!client || !files || !files.length) return;
+
+        const progressEl = document.getElementById('uploadProgressNote');
+        progressEl.classList.remove('hidden');
+        progressEl.textContent = 'جاري رفع الصور...';
+
+        let uploadedCount = 0;
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const filePath = 'posts/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+
+          const { error: upErr } = await client.storage
+            .from('post-images')
+            .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+          if (upErr) {
+            showToast('فشل رفع صورة (' + file.name + '): ' + upErr.message);
+            continue;
+          }
+
+          const { data: pub } = client.storage.from('post-images').getPublicUrl(filePath);
+          if (pub && pub.publicUrl) {
+            state.editorImages.push(pub.publicUrl);
+            uploadedCount++;
+          }
+        }
+
+        progressEl.classList.add('hidden');
+        renderEditorImages();
+        if (uploadedCount > 0) {
+          showToast('تم رفع ' + uploadedCount + ' صورة بنجاح.');
+        }
+      }
+
+      function showGateState(mode, profile) {
+        const gate = document.getElementById('adminGate');
+        const workspace = document.getElementById('adminWorkspaceWrap');
+        const loading = document.getElementById('gateLoadingState');
+        const loginForm = document.getElementById('adminLoginForm');
+        const denied = document.getElementById('adminDeniedState');
+        const gateMsg = document.getElementById('gateMessage');
+
+        gateMsg.classList.add('hidden');
+        loading.classList.add('hidden');
+        loginForm.classList.add('hidden');
+        denied.classList.add('hidden');
+
+        if (mode === 'admin') {
+          gate.classList.add('hidden');
+          workspace.classList.remove('hidden');
+          document.getElementById('sidebarAdminName').textContent = (profile && profile.full_name) || 'إدارة بصيرة';
+          document.getElementById('sidebarAdminEmail').textContent = (profile && profile.email) || '';
+          return;
+        }
+
+        gate.classList.remove('hidden');
+        workspace.classList.add('hidden');
+
+        if (mode === 'login') {
+          loginForm.classList.remove('hidden');
+        } else if (mode === 'denied') {
+          denied.classList.remove('hidden');
+          document.getElementById('deniedRoleLabel').textContent = (profile && profile.role) || 'parent';
+        }
+      }
+
+      async function verifyAdminAccess() {
+        const res = await window.BasiraApp.getSessionAndProfile();
+        if (!res.session || !res.user) {
+          showGateState('login');
+          return;
+        }
+        if (!res.profile || res.profile.role !== 'admin') {
+          showGateState('denied', res.profile);
+          return;
+        }
+
+        state.adminUser = res.user;
+        state.adminProfile = res.profile;
+        showGateState('admin', res.profile);
+        await fetchAllAdminData();
+      }
+
+      function bindAdminEvents() {
+        document.querySelectorAll('.nav-btn[data-tab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const email = document.getElementById('adminEmailInput').value.trim();
+          const password = document.getElementById('adminPasswordInput').value;
+          const gateMsg = document.getElementById('gateMessage');
+          const loginBtn = document.getElementById('adminLoginBtn');
+
+          loginBtn.disabled = true;
+          gateMsg.classList.add('hidden');
+
+          const client = window.BasiraApp.getClient();
+          const { error } = await client.auth.signInWithPassword({ email: email, password: password });
+          loginBtn.disabled = false;
+
+          if (error) {
+            gateMsg.textContent = 'تعذّر تسجيل الدخول: ' + error.message;
+            gateMsg.classList.remove('hidden');
+            return;
+          }
+          await verifyAdminAccess();
+        });
+
+        const performLogout = async function () {
+          const client = window.BasiraApp.getClient();
+          await client.auth.signOut();
+          state.adminUser = null;
+          state.adminProfile = null;
+          showGateState('login');
+        };
+
+        document.getElementById('deniedLogoutBtn').addEventListener('click', performLogout);
+        document.getElementById('adminLogoutBtn').addEventListener('click', performLogout);
+        document.getElementById('mobileLogoutBtn').addEventListener('click', performLogout);
+
+        document.getElementById('refreshAllBtn').addEventListener('click', async function () {
+          await fetchAllAdminData();
+          showToast('تم تحديث جميع البيانات.');
+        });
+
+        // مرشحات الحجوزات
+        document.getElementById('bookingStatusFilter').addEventListener('change', renderBookingsTable);
+        document.getElementById('bookingDateFilter').addEventListener('change', renderBookingsTable);
+        document.getElementById('bookingSearchInput').addEventListener('input', renderBookingsTable);
+        document.getElementById('clearBookingFiltersBtn').addEventListener('click', function () {
+          document.getElementById('bookingStatusFilter').value = 'all';
+          document.getElementById('bookingDateFilter').value = '';
+          document.getElementById('bookingSearchInput').value = '';
+          renderBookingsTable();
+        });
+
+        // نافذة تحديث الحجز
+        document.getElementById('closeBookingModalBtn').addEventListener('click', function () {
+          document.getElementById('bookingModal').classList.remove('open');
+        });
+        document.getElementById('bookingModal').addEventListener('click', function (e) {
+          if (e.target === this) this.classList.remove('open');
+        });
+
+        document.getElementById('bookingUpdateForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const id = document.getElementById('editBookingId').value;
+          const status = document.getElementById('editBookingStatus').value;
+          const booking_date = document.getElementById('editBookingDate').value;
+          const booking_time = document.getElementById('editBookingTime').value.trim();
+          const admin_note = document.getElementById('editAdminNote').value.trim();
+          const btn = document.getElementById('saveBookingStatusBtn');
+
+          const existing = state.bookings.find(function (b) { return b.id === id; });
+          btn.disabled = true;
+
+          const client = window.BasiraApp.getClient();
+          const { error } = await client
+            .from('bookings')
+            .update({
+              status: status,
+              booking_date: booking_date,
+              booking_time: booking_time,
+              admin_note: admin_note,
+              updated_by: state.adminUser ? state.adminUser.id : null
+            })
+            .eq('id', id);
+
+          btn.disabled = false;
+
+          if (error) {
+            showToast('فشل تحديث الحجز: ' + error.message);
+            return;
+          }
+
+          // تسجيل التحديث في سجل نشاط الزبونة
+          if (existing && existing.user_id) {
+            const stLabel = window.BasiraApp.getStatusLabel(status);
+            await client.from('user_activities').insert({
+              user_id: existing.user_id,
+              title: 'تحديث حالة الحجز (' + existing.service_title + ') إلى: ' + stLabel,
+              category: 'الحجوزات',
+              details: { booking_id: id, status: status, admin_note: admin_note }
+            });
+          }
+
+          document.getElementById('bookingModal').classList.remove('open');
+          showToast('تم حفظ حالة الحجز وإرسال الإشعار الداخلي للزبونة.');
+          await fetchAllAdminData();
+        });
+
+        // محرر المنشورات والأنشطة
+        document.getElementById('postPageType').addEventListener('change', function () {
+          populateSectionDropdown(this.value);
+        });
+
+        document.getElementById('postImageFilesInput').addEventListener('change', async function () {
+          if (this.files && this.files.length) {
+            await uploadPostImages(this.files);
+            this.value = '';
+          }
+        });
+
+        document.getElementById('addImageUrlBtn').addEventListener('click', function () {
+          const inp = document.getElementById('postImageUrlInput');
+          const url = inp.value.trim();
+          if (!url) return;
+          state.editorImages.push(url);
+          inp.value = '';
+          renderEditorImages();
+        });
+
+        document.getElementById('cancelPostEditBtn').addEventListener('click', resetPostForm);
+
+        document.getElementById('postEditorForm').addEventListener('submit', async function (e) {
+          e.preventDefault();
+          const editingId = document.getElementById('editingPostId').value;
+          const page_type = document.getElementById('postPageType').value;
+          const section_key = document.getElementById('postSectionKey').value;
+          const status = document.getElementById('postStatus').value;
+          const title = document.getElementById('postTitle').value.trim();
+          const excerpt = document.getElementById('postExcerpt').value.trim();
+          const body = document.getElementById('postBody').value.trim();
+          const saveBtn = document.getElementById('savePostBtn');
+
+          const payload = {
+            page_type: page_type,
+            section_key: section_key,
+            status: status,
+            is_published: status === 'published',
+            title: title,
+            excerpt: excerpt,
+            body: body,
+            images: state.editorImages.slice(),
+            author_id: state.adminUser ? state.adminUser.id : null
+          };
+
+          saveBtn.disabled = true;
+          const client = window.BasiraApp.getClient();
+          let err = null;
+
+          if (editingId) {
+            const res = await client.from('posts').update(payload).eq('id', editingId);
+            err = res.error;
+          } else {
+            const res = await client.from('posts').insert(payload);
+            err = res.error;
+          }
+
+          saveBtn.disabled = false;
+
+          if (err) {
+            showToast('تعذّر حفظ المنشور: ' + err.message);
+            return;
+          }
+
+          showToast(editingId ? 'تم تحديث المنشور بنجاح.' : 'تمت إضافة المنشور بنجاح.');
+          resetPostForm();
+          await fetchAllAdminData();
+        });
+
+        document.getElementById('postsFilterPage').addEventListener('change', renderAdminPosts);
+        document.getElementById('postsFilterStatus').addEventListener('change', renderAdminPosts);
+
+        // المستخدمون
+        document.getElementById('usersSearchInput').addEventListener('input', renderUsersTable);
+        document.getElementById('closeUserModalBtn').addEventListener('click', function () {
+          document.getElementById('userModal').classList.remove('open');
+        });
+        document.getElementById('userModal').addEventListener('click', function (e) {
+          if (e.target === this) this.classList.remove('open');
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', async function () {
+        populateSectionDropdown('mom2');
+        renderEditorImages();
+        bindAdminEvents();
+        await verifyAdminAccess();
+      });
+    })();
+  </script>
+</body>
+
+</html>

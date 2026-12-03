@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - بياناتي الشخصية</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --primary-dark: #7d144e;
+            --accent: #b52474;
+            --bg-soft: #fff6fa;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* زينة الخلفية: قلوب ونجوم وموجة سفلية */
+        .bg-decorations {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decor-item {
+            position: absolute;
+            user-select: none;
+            animation: floatDecor 5.5s ease-in-out infinite;
+        }
+
+        .decor-star-1 {
+            top: 94px;
+            right: 11%;
+            opacity: 0.78;
+            animation-delay: 0s;
+        }
+
+        .decor-star-2 {
+            top: 158px;
+            left: 10%;
+            opacity: 0.65;
+            animation-delay: 1.2s;
+        }
+
+        .decor-heart-1 {
+            top: 228px;
+            right: 6%;
+            opacity: 0.44;
+            animation-delay: 0.6s;
+        }
+
+        .decor-heart-2 {
+            top: 270px;
+            left: 7%;
+            opacity: 0.4;
+            animation-delay: 1.8s;
+        }
+
+        .decor-heart-3 {
+            top: 56%;
+            right: 4%;
+            opacity: 0.32;
+            animation-delay: 1s;
+        }
+
+        .decor-heart-4 {
+            top: 69%;
+            left: 5%;
+            opacity: 0.32;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes floatDecor {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-6px) scale(1.05);
+            }
+        }
+
+        .bottom-wave-decor {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 110px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .profile-page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 16px 76px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* الشريط العلوي */
+        .profile-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .profile-badge-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-1px);
+            background: #fff0f7;
+        }
+
+        .profile-badge-icon {
+            background: #fde6f0;
+        }
+
+        .profile-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* زرا التبديل العلويان: معلومات الأم / مراحل النمو */
+        .top-switch-bar {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--border-soft);
+            border-radius: 999px;
+            padding: 5px;
+            box-shadow: 0 6px 16px rgba(155, 28, 99, 0.07);
+        }
+
+        .mode-switch-btn {
+            border: none;
+            background: transparent;
+            color: var(--primary-dark);
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            padding: 10px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.22s ease, color 0.22s ease, transform 0.18s ease, box-shadow 0.22s ease;
+        }
+
+        .mode-switch-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(155, 28, 99, 0.24);
+        }
+
+        .mode-switch-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* أقسام المحتوى */
+        .tab-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadePanel 0.24s ease;
+        }
+
+        .tab-panel.active {
+            display: flex;
+        }
+
+        @keyframes fadePanel {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-pill-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .section-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            background: #f9d8e8;
+            color: var(--primary-dark);
+            border: 1px solid rgba(181, 36, 116, 0.18);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.92rem;
+            font-weight: 800;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 20px rgba(155, 28, 99, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #fff8fc;
+            border: 1px solid rgba(181, 36, 116, 0.14);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .field-label {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        .field-input,
+        .field-select {
+            width: 100%;
+            border: 1.5px solid rgba(181, 36, 116, 0.25);
+            background: #ffffff;
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .field-input::placeholder {
+            color: #9e8290;
+            font-weight: 500;
+            font-size: 0.84rem;
+        }
+
+        .field-input:focus,
+        .field-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(181, 36, 116, 0.12);
+        }
+
+        .sub-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .manual-extra-box {
+            margin-top: 2px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 4px;
+        }
+
+        .manual-extra-box.show {
+            display: flex;
+        }
+
+        .submit-data-btn {
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(155, 28, 99, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+            margin-top: 2px;
+        }
+
+        .submit-data-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(155, 28, 99, 0.3);
+            filter: brightness(1.03);
+        }
+
+        .submit-data-btn:active {
+            transform: scale(0.99);
+        }
+
+        .save-toast {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: #fde8f2;
+            border: 1px solid rgba(155, 28, 99, 0.25);
+            color: var(--primary-dark);
+            font-size: 0.84rem;
+            font-weight: 700;
+            text-align: center;
+            display: none;
+        }
+
+        .save-toast.show {
+            display: block;
+            animation: fadePanel 0.22s ease;
+        }
+
+        /* تبويب مراحل النمو */
+        .growth-banner-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-soft);
+            border-radius: 22px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(155, 28, 99, 0.08);
+        }
+
+        .growth-banner-title {
+            margin: 0 0 4px;
+            font-size: 1.06rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .growth-banner-desc {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .growth-chart-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            background: #fde6f0;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .choose-age-heading {
+            margin: 4px 2px 2px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .age-stages-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .age-stage-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid var(--border-soft);
+            border-radius: 18px;
+            padding: 14px 12px;
+            color: var(--primary-dark);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(155, 28, 99, 0.07);
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .age-stage-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+            background: #fff0f7;
+        }
+
+        .age-stage-btn.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 8px 18px rgba(155, 28, 99, 0.24);
+        }
+
+        .stage-summary-box {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px dashed rgba(181, 36, 116, 0.32);
+            border-radius: 18px;
+            padding: 14px;
+            font-size: 0.86rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            text-align: center;
+        }
+
+        .stage-summary-title {
+            margin: 0 0 4px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- زينة الخلفية: نجوم وقلوب صغيرة -->
+    <div class="bg-decorations" aria-hidden="true">
+        <svg class="decor-item decor-star-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffd54f" />
+        </svg>
+
+        <svg class="decor-item decor-star-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z" fill="#ffe082" />
+        </svg>
+
+        <svg class="decor-item decor-heart-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-2" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f8bbd0" />
+        </svg>
+
+        <svg class="decor-item decor-heart-3" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-4" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z" fill="#f48fb1" />
+        </svg>
+    </div>
+
+    <!-- موجة الزينة والقلوب السفلية -->
+    <div class="bottom-wave-decor" aria-hidden="true">
+        <svg width="100%" height="110" viewBox="0 0 480 110" fill="none" preserveAspectRatio="none">
+            <path d="M0 78C72 34 152 34 240 68C328 102 408 86 480 42V110H0V78Z" fill="#f7c8df" fill-opacity="0.65" />
+            <path d="M0 92C85 56 165 64 245 86C325 108 405 94 480 68V110H0V92Z" fill="#f4b6d5" fill-opacity="0.5" />
+            <g transform="translate(26, 38) rotate(-14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+            <g transform="translate(418, 42) rotate(14)">
+                <path d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z" fill="#f28cb9" />
+            </g>
+        </svg>
+    </div>
+
+    <main class="profile-page">
+        <!-- الشريط العلوي -->
+        <header class="profile-topbar">
+            <a href="index.html" class="back-btn" aria-label="العودة للرئيسية">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="profile-title">بياناتي الشخصية</h1>
+
+            <span class="profile-badge-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+                </svg>
+            </span>
+        </header>
+
+        <!-- زرّين للتبديل بين معلومات الأم ومراحل النمو -->
+        <div class="top-switch-bar" role="tablist" aria-label="اختيار القسم">
+            <button type="button" class="mode-switch-btn active" id="tabMomBtn" role="tab" aria-selected="true">معلومات الأم</button>
+            <button type="button" class="mode-switch-btn" id="tabGrowthBtn" role="tab" aria-selected="false">مراحل النمو</button>
+        </div>
+
+        <!-- القسم الأول: معلومات الأم (حقول فارغة قابلة للملء والإدراج) -->
+        <form class="tab-panel active" id="momPanel" role="tabpanel" aria-label="معلومات الأم">
+            <div class="section-pill-wrap">
+                <div class="section-pill">معلوماتي الأساسية</div>
+            </div>
+
+            <div class="info-card">
+                <div class="field-row">
+                    <label class="field-label" for="inputName">الاسم الكامل</label>
+                    <input type="text" class="field-input" id="inputName" placeholder="اكتبي الاسم الكامل" autocomplete="name" />
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="inputPhone">رقم الهاتف</label>
+                    <input type="tel" class="field-input" id="inputPhone" placeholder="اكتبي رقم الهاتف" autocomplete="tel" />
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="inputAge">العمر</label>
+                    <input type="number" min="15" max="90" class="field-input" id="inputAge" placeholder="اكتبي العمر بالسنوات" />
+                </div>
+
+                <div class="field-row">
+                    <label class="field-label" for="inputEmail">البريد الإلكتروني</label>
+                    <input type="email" class="field-input" id="inputEmail" placeholder="اكتبي البريد الإلكتروني" autocomplete="email" />
+                </div>
+            </div>
+
+            <div class="section-pill-wrap">
+                <div class="section-pill">حالتي الاجتماعية ♥</div>
+            </div>
+
+            <div class="info-card">
+                <div class="field-row">
+                    <label class="field-label" for="inputMarital">اختاري الحالة الاجتماعية</label>
+                    <select class="field-select" id="inputMarital">
+                        <option value="" selected disabled>-- اختاري الحالة الاجتماعية --</option>
+                        <option value="مقبلة على الزواج">مقبلة على الزواج</option>
+                        <option value="متزوجة">متزوجة</option>
+                        <option value="مطلقة بأطفال">مطلقة بأطفال</option>
+                        <option value="أرملة بأطفال">أرملة بأطفال</option>
+                        <option value="منفصلة بأطفال">منفصلة بأطفال</option>
+                        <option value="أخرى">أخرى</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section-pill-wrap">
+                <div class="section-pill">عدد الأطفال وأعمارهم</div>
+            </div>
+
+            <div class="info-card">
+                <div class="field-row">
+                    <label class="field-label" for="inputChildrenPreset">اختاري عدد الأطفال أو أضيفي يدوياً</label>
+                    <select class="field-select" id="inputChildrenPreset">
+                        <option value="" selected disabled>-- اختاري عدد الأطفال --</option>
+                        <option value="لا يوجد أطفال حالياً">لا يوجد أطفال حالياً</option>
+                        <option value="طفل واحد">طفل واحد</option>
+                        <option value="طفلان">طفلان</option>
+                        <option value="3 أطفال">3 أطفال</option>
+                        <option value="4 أطفال أو أكثر">4 أطفال أو أكثر</option>
+                        <option value="إضافة يدوية">إضافة يدوية (تخصيص العدد والأعمار)</option>
+                    </select>
+
+                    <div class="manual-extra-box show" id="childrenManualBox">
+                        <input type="text" class="field-input" id="inputChildrenAges" placeholder="أعمار الأطفال أو تفاصيل إضافية (مثال: 3 سنوات، 7 سنوات)" />
+                        <input type="text" class="field-input" id="inputChildrenManualNote" placeholder="إضافة يدوية أخرى (اختياري)" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-pill-wrap">
+                <div class="section-pill">حالتي المعرفية</div>
+            </div>
+
+            <div class="info-card">
+                <div class="field-row">
+                    <label class="field-label" for="inputEduLevel">المستوى والسنوات / الأطوار</label>
+                    <div class="sub-grid-2">
+                        <select class="field-select" id="inputEduLevel">
+                            <option value="" selected disabled>-- المستوى --</option>
+                            <option value="ابتدائي">ابتدائي</option>
+                            <option value="متوسط">متوسط</option>
+                            <option value="ثانوي">ثانوي</option>
+                            <option value="تكوين مهني">تكوين مهني</option>
+                            <option value="معهد">معهد</option>
+                            <option value="جامعة">جامعة</option>
+                        </select>
+
+                        <select class="field-select" id="inputEduYear">
+                            <option value="" selected disabled>-- السنة / الطور --</option>
+                        </select>
+                    </div>
+                    <input type="text" class="field-input" id="inputEduCustom" placeholder="تخصص أو ملاحظة إضافية (اختياري)" />
+                </div>
+            </div>
+
+            <button type="submit" class="submit-data-btn" id="saveProfileBtn">حفظ وإدراج البيانات</button>
+            <div class="save-toast" id="saveToast" role="status" aria-live="polite"></div>
+        </form>
+
+        <!-- القسم الثاني: مراحل النمو -->
+        <section class="tab-panel" id="growthPanel" role="tabpanel" aria-label="مراحل النمو">
+            <div class="growth-banner-card">
+                <div>
+                    <h2 class="growth-banner-title">متابعة نمو طفلك</h2>
+                    <p class="growth-banner-desc">خطوة بخطوة نحو مستقبل أفضل</p>
+                </div>
+                <div class="growth-chart-badge" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                        <polyline points="16 7 22 7 22 13" />
+                    </svg>
+                </div>
+            </div>
+
+            <h3 class="choose-age-heading">اختر المرحلة العمرية</h3>
+
+            <div class="age-stages-grid" id="ageStagesGrid">
+                <button type="button" class="age-stage-btn selected" data-stage="2-4" data-title="مرحلة 2 - 4 سنوات" data-desc="تطوّر اللغة السريع، حب الاستكشاف، وبناء العادات اليومية البسيطة مع الأم.">
+                    2 - 4 سنوات
+                </button>
+                <button type="button" class="age-stage-btn" data-stage="4-6" data-title="مرحلة 4 - 6 سنوات" data-desc="تنمية الخيال، اللعب التعاوني، والاستعداد الذهني والاجتماعي للمدرسة.">
+                    4 - 6 سنوات
+                </button>
+                <button type="button" class="age-stage-btn" data-stage="6-8" data-title="مرحلة 6 - 8 سنوات" data-desc="بداية الانتظام الدراسي، تنظيم المشاعر، وتكوين صداقات أوضح.">
+                    6 - 8 سنوات
+                </button>
+                <button type="button" class="age-stage-btn" data-stage="8-11" data-title="مرحلة 8 - 11 سنة" data-desc="تعزيز الاستقلالية، التفكير المنطقي، وتوجيه الاهتمامات والمواهب.">
+                    8 - 11 سنة
+                </button>
+            </div>
+
+            <div class="stage-summary-box" id="stageSummaryBox">
+                <h4 class="stage-summary-title" id="stageSummaryTitle">مرحلة 2 - 4 سنوات</h4>
+                <p id="stageSummaryDesc" style="margin:0;">تطوّر اللغة السريع، حب الاستكشاف، وبناء العادات اليومية البسيطة مع الأم.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const tabMomBtn = document.getElementById('tabMomBtn');
+            const tabGrowthBtn = document.getElementById('tabGrowthBtn');
+            const momPanel = document.getElementById('momPanel');
+            const growthPanel = document.getElementById('growthPanel');
+
+            const inputEduLevel = document.getElementById('inputEduLevel');
+            const inputEduYear = document.getElementById('inputEduYear');
+            const saveToast = document.getElementById('saveToast');
+
+            const yearsByLevel = {
+                'ابتدائي': ['السنة الأولى ابتدائي', 'السنة الثانية ابتدائي', 'السنة الثالثة ابتدائي', 'السنة الرابعة ابتدائي', 'السنة الخامسة ابتدائي'],
+                'متوسط': ['السنة الأولى متوسط', 'السنة الثانية متوسط', 'السنة الثالثة متوسط', 'السنة الرابعة متوسط'],
+                'ثانوي': ['السنة الأولى ثانوي', 'السنة الثانية ثانوي', 'السنة الثالثة ثانوي'],
+                'تكوين مهني': ['السنة الأولى تكوين', 'السنة الثانية تكوين', 'السنة الثالثة تكوين', 'تربص / شهادة'],
+                'معهد': ['السنة الأولى معهد', 'السنة الثانية معهد', 'السنة الثالثة معهد', 'السنة الرابعة معهد', 'السنة الخامسة معهد'],
+                'جامعة': ['السنة الأولى ليسانس', 'السنة الثانية ليسانس', 'السنة الثالثة ليسانس', 'السنة الأولى ماستر', 'السنة الثانية ماستر', 'دكتوراه / أخرى']
+            };
+
+            function populateYears(level) {
+                inputEduYear.innerHTML = '<option value="" selected disabled>-- السنة / الطور --</option>';
+                const list = yearsByLevel[level] || ['السنة الأولى', 'السنة الثانية', 'السنة الثالثة', 'السنة الرابعة', 'السنة الخامسة'];
+                list.forEach(function (yr) {
+                    const opt = document.createElement('option');
+                    opt.value = yr;
+                    opt.textContent = yr;
+                    inputEduYear.appendChild(opt);
+                });
+            }
+
+            inputEduLevel.addEventListener('change', function () {
+                populateYears(this.value);
+            });
+
+            function switchTab(target) {
+                const isMom = target === 'mom';
+                tabMomBtn.classList.toggle('active', isMom);
+                tabMomBtn.setAttribute('aria-selected', String(isMom));
+                tabGrowthBtn.classList.toggle('active', !isMom);
+                tabGrowthBtn.setAttribute('aria-selected', String(!isMom));
+
+                momPanel.classList.toggle('active', isMom);
+                growthPanel.classList.toggle('active', !isMom);
+            }
+
+            tabMomBtn.addEventListener('click', function () {
+                switchTab('mom');
+            });
+
+            tabGrowthBtn.addEventListener('click', function () {
+                switchTab('growth');
+            });
+
+            momPanel.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const payload = {
+                    full_name: document.getElementById('inputName').value.trim(),
+                    phone: document.getElementById('inputPhone').value.trim(),
+                    age: document.getElementById('inputAge').value.trim(),
+                    email: document.getElementById('inputEmail').value.trim(),
+                    marital_status: document.getElementById('inputMarital').value,
+                    children_preset: document.getElementById('inputChildrenPreset').value,
+                    children_ages: document.getElementById('inputChildrenAges').value.trim(),
+                    children_manual_note: document.getElementById('inputChildrenManualNote').value.trim(),
+                    education_level: inputEduLevel.value,
+                    education_year: inputEduYear.value,
+                    education_custom: document.getElementById('inputEduCustom').value.trim()
+                };
+
+                if (window.BasiraApp) {
+                    window.BasiraApp.saveProfileData(payload);
+                }
+            });
+
+            const stageButtons = document.querySelectorAll('.age-stage-btn');
+            const stageSummaryTitle = document.getElementById('stageSummaryTitle');
+            const stageSummaryDesc = document.getElementById('stageSummaryDesc');
+
+            stageButtons.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    stageButtons.forEach(function (b) {
+                        b.classList.remove('selected');
+                    });
+                    btn.classList.add('selected');
+                    stageSummaryTitle.textContent = btn.getAttribute('data-title');
+                    stageSummaryDesc.textContent = btn.getAttribute('data-desc');
+                    if (window.BasiraApp) {
+                        window.BasiraApp.saveAgeStage(btn.getAttribute('data-stage'), btn.getAttribute('data-title'));
+                    }
+                });
+            });
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

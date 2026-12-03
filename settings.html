@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - الإعدادات</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --primary-dark: #7d144e;
+            --accent: #b52474;
+            --bg-soft: #fff6fa;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* زينة الخلفية: قلوب ونجوم وموجة سفلية */
+        .bg-decorations {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .decor-item {
+            position: absolute;
+            user-select: none;
+            animation: floatDecor 5.5s ease-in-out infinite;
+        }
+
+        .decor-star-1 {
+            top: 94px;
+            right: 11%;
+            opacity: 0.78;
+            animation-delay: 0s;
+        }
+
+        .decor-star-2 {
+            top: 158px;
+            left: 10%;
+            opacity: 0.65;
+            animation-delay: 1.2s;
+        }
+
+        .decor-heart-1 {
+            top: 228px;
+            right: 6%;
+            opacity: 0.44;
+            animation-delay: 0.6s;
+        }
+
+        .decor-heart-2 {
+            top: 270px;
+            left: 7%;
+            opacity: 0.4;
+            animation-delay: 1.8s;
+        }
+
+        .decor-heart-3 {
+            top: 56%;
+            right: 4%;
+            opacity: 0.34;
+            animation-delay: 1s;
+        }
+
+        .decor-heart-4 {
+            top: 69%;
+            left: 5%;
+            opacity: 0.34;
+            animation-delay: 2.2s;
+        }
+
+        @keyframes floatDecor {
+
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+
+            50% {
+                transform: translateY(-6px) scale(1.05);
+            }
+        }
+
+        .bottom-wave-decor {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            height: 110px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .settings-page {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 16px 64px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        /* الشريط العلوي */
+        .settings-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .settings-badge-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-1px);
+            background: #fff0f7;
+        }
+
+        .settings-badge-icon {
+            background: #fde6f0;
+        }
+
+        .settings-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        /* مجموعات الإعدادات */
+        .settings-group {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 12px 14px;
+            box-shadow: 0 8px 20px rgba(155, 28, 99, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .group-label {
+            margin: 0 2px 2px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 6px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            transition: background-color 0.2s ease, transform 0.18s ease;
+        }
+
+        .setting-row:hover {
+            background: #fff4f9;
+        }
+
+        .setting-info {
+            flex: 1;
+            text-align: right;
+        }
+
+        .setting-name {
+            margin: 0 0 2px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .setting-desc {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* زر إبلاغ وتواصل معنا */
+        .report-contact-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: 0 8px 18px rgba(155, 28, 99, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .report-contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 11px 22px rgba(155, 28, 99, 0.28);
+            filter: brightness(1.03);
+        }
+
+        .report-contact-btn:active {
+            transform: scale(0.99);
+        }
+
+        .report-btn-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* مفتاح التبديل */
+        .switch-toggle {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .switch-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #e6c6d6;
+            transition: 0.25s;
+            border-radius: 999px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            right: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .switch-toggle input:checked+.slider {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .switch-toggle input:checked+.slider:before {
+            transform: translateX(-20px);
+        }
+
+        /* النبذة أسفل المساعدة والدعم: خط رقيق في الوسط مع خلفية مزوقة وقلوب */
+        .about-hearts-box {
+            position: relative;
+            margin-top: 4px;
+            padding: 20px 18px 22px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px dashed rgba(181, 36, 116, 0.28);
+            box-shadow: 0 8px 22px rgba(155, 28, 99, 0.07);
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .about-hearts-decor {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .mini-heart {
+            position: absolute;
+            animation: floatDecor 4.8s ease-in-out infinite;
+        }
+
+        .mh-1 {
+            top: 8px;
+            right: 12px;
+            opacity: 0.55;
+            animation-delay: 0s;
+        }
+
+        .mh-2 {
+            top: 10px;
+            left: 14px;
+            opacity: 0.45;
+            animation-delay: 1s;
+        }
+
+        .mh-3 {
+            bottom: 8px;
+            right: 20px;
+            opacity: 0.45;
+            animation-delay: 1.6s;
+        }
+
+        .mh-4 {
+            bottom: 9px;
+            left: 18px;
+            opacity: 0.55;
+            animation-delay: 0.7s;
+        }
+
+        .about-note-text {
+            position: relative;
+            z-index: 1;
+            margin: 0 auto;
+            max-width: 340px;
+            font-size: 0.84rem;
+            font-weight: 300;
+            line-height: 1.75;
+            color: var(--primary-dark);
+            text-align: center;
+        }
+
+        .about-note-heart {
+            color: var(--primary);
+            font-weight: 400;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- زينة الخلفية: نجوم وقلوب صغيرة -->
+    <div class="bg-decorations" aria-hidden="true">
+        <svg class="decor-item decor-star-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z"
+                fill="#ffd54f" />
+        </svg>
+
+        <svg class="decor-item decor-star-2" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="m12 2.5 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.7l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 2.5Z"
+                fill="#ffe082" />
+        </svg>
+
+        <svg class="decor-item decor-heart-1" width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-2" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                fill="#f8bbd0" />
+        </svg>
+
+        <svg class="decor-item decor-heart-3" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                fill="#f48fb1" />
+        </svg>
+
+        <svg class="decor-item decor-heart-4" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                fill="#f48fb1" />
+        </svg>
+    </div>
+
+    <!-- موجة الزينة والقلوب السفلية -->
+    <div class="bottom-wave-decor" aria-hidden="true">
+        <svg width="100%" height="110" viewBox="0 0 480 110" fill="none" preserveAspectRatio="none">
+            <path d="M0 78C72 34 152 34 240 68C328 102 408 86 480 42V110H0V78Z" fill="#f7c8df" fill-opacity="0.65" />
+            <path d="M0 92C85 56 165 64 245 86C325 108 405 94 480 68V110H0V92Z" fill="#f4b6d5" fill-opacity="0.5" />
+            <g transform="translate(26, 38) rotate(-14)">
+                <path
+                    d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z"
+                    fill="#f28cb9" />
+            </g>
+            <g transform="translate(418, 42) rotate(14)">
+                <path
+                    d="M18 30.6 5.4 18.9a7.35 7.35 0 0 1 10.35-10.35L18 10.8l2.25-2.25A7.35 7.35 0 0 1 30.6 18.9L18 30.6Z"
+                    fill="#f28cb9" />
+            </g>
+        </svg>
+    </div>
+
+    <main class="settings-page">
+        <!-- الشريط العلوي -->
+        <header class="settings-topbar">
+            <a href="index.html" class="back-btn" aria-label="العودة للرئيسية">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="settings-title">الإعدادات</h1>
+
+            <span class="settings-badge-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3" />
+                    <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+                </svg>
+            </span>
+        </header>
+
+        <!-- التفضيلات -->
+        <section class="settings-group" aria-label="التفضيلات">
+            <h2 class="group-label">التفضيلات</h2>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <h3 class="setting-name">تذكيرات المتابعة اليومية</h3>
+                    <p class="setting-desc">تنبيهات لطيفة لمتابعة نمو الطفل وأنشطته</p>
+                </div>
+                <label class="switch-toggle" aria-label="تفعيل تذكيرات المتابعة اليومية">
+                    <input type="checkbox" checked />
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </section>
+
+        <!-- المساعدة والدعم -->
+        <section class="settings-group" aria-label="المساعدة والدعم">
+            <h2 class="group-label">المساعدة والدعم</h2>
+
+            <a href="https://adiiiiiim.vercel.app/" target="_blank" rel="noopener noreferrer"
+                class="report-contact-btn">
+                <span class="report-btn-right">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>ابلاغ وتواصل معنا</span>
+                </span>
+
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <!-- نبذة بخط رقيق في الوسط مع خلفية مزوقة وقلوب -->
+            <div class="about-hearts-box">
+                <div class="about-hearts-decor" aria-hidden="true">
+                    <svg class="mini-heart mh-1" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                            fill="#f48fb1" />
+                    </svg>
+                    <svg class="mini-heart mh-2" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                            fill="#f8bbd0" />
+                    </svg>
+                    <svg class="mini-heart mh-3" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                            fill="#f8bbd0" />
+                    </svg>
+                    <svg class="mini-heart mh-4" width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 20.4 3.6 12.6a4.9 4.9 0 0 1 6.9-6.9L12 7.2l1.5-1.5a4.9 4.9 0 0 1 6.9 6.9L12 20.4Z"
+                            fill="#f48fb1" />
+                    </svg>
+                </div>
+
+                <p class="about-note-text">
+                    بصيرة مساحة دافئة ترافق الأم خطوة بخطوة في رعاية طفلها وفهم مراحله، لأن كل لحظة وعي تصنع فرقاً أجمل
+                    <span class="about-note-heart">♥</span>
+                </p>
+            </div>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

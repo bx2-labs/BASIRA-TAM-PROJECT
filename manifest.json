@@ -1,0 +1,28 @@
+{
+  "id": "./index.html",
+  "name": "بصيرة - BASIRA",
+  "short_name": "بصيرة",
+  "description": "مساحة دافئة ترافق الأم خطوة بخطوة في رعاية طفلها وفهم مراحله",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8fb",
+  "theme_color": "#9b1c63",
+  "icons": [
+    {
+      "src": "./images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

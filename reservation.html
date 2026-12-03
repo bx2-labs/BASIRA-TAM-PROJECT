@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BASIRA - حجز المواعيد</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#9b1c63" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="بصيرة" />
+    <link rel="apple-touch-icon" href="images/icon-192.png" />
+    <link rel="stylesheet" href="project.css" />
+    <style>
+        :root {
+            --primary: #9b1c63;
+            --primary-dark: #7d144e;
+            --accent: #b52474;
+            --bg-soft: #fff6fa;
+            --pill-bg: #fde4f0;
+            --card-bg: #ffffff;
+            --border-soft: rgba(181, 36, 116, 0.22);
+            --text-main: #2d1b24;
+            --text-muted: #6e5260;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: linear-gradient(180deg, #fff6fa 0%, #fde7f1 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .booking-page {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 16px 16px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* الشريط العلوي */
+        .booking-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 2px;
+        }
+
+        .back-btn,
+        .calendar-badge-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            background: var(--card-bg);
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.08);
+        }
+
+        .booking-title {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            flex: 1;
+        }
+
+        .booking-subtitle {
+            margin: -4px auto 0;
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: rgba(255, 255, 255, 0.75);
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(181, 36, 116, 0.14);
+        }
+
+        /* بطاقة الشهر والأيام */
+        .calendar-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-soft);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 8px 20px rgba(155, 28, 99, 0.07);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .month-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .month-nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-soft);
+            background: #fff4f9;
+            color: var(--primary);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .month-nav-btn:hover:not(:disabled) {
+            background: #fde3ef;
+        }
+
+        .month-nav-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .month-label {
+            margin: 0;
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+
+        .day-name {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding-bottom: 4px;
+        }
+
+        .day-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 800;
+            width: 36px;
+            height: 36px;
+            margin: 0 auto;
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+        }
+
+        .day-btn:hover {
+            background: #fde8f2;
+        }
+
+        .day-btn.today-indicator {
+            border: 1px dashed var(--accent);
+        }
+
+        .day-btn.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 6px 14px rgba(155, 28, 99, 0.25);
+        }
+
+        /* عناوين الأقسام */
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-heading-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .field-label {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* اختيار التخصص (أخصائية نفسية حالياً) */
+        .specialty-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: 0 6px 16px rgba(155, 28, 99, 0.06);
+        }
+
+        .specialty-select {
+            appearance: none;
+            -webkit-appearance: none;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+            padding-left: 26px;
+            cursor: pointer;
+            flex: 1;
+            outline: none;
+        }
+
+        .specialty-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .specialty-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #fff0f7;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .chevron-icon {
+            color: var(--primary);
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        /* شبكة الأوقات */
+        .times-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .time-btn {
+            border: 1px solid var(--border-soft);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--text-main);
+            border-radius: 14px;
+            padding: 11px 8px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(155, 28, 99, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .time-btn:hover {
+            border-color: var(--accent);
+            background: #fff2f8;
+        }
+
+        .time-btn.selected {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(155, 28, 99, 0.24);
+        }
+
+        /* زر تأكيد الحجز */
+        .confirm-booking-btn {
+            margin-top: 6px;
+            width: 100%;
+            border: none;
+            border-radius: 18px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1.02rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 22px rgba(155, 28, 99, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .confirm-booking-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(155, 28, 99, 0.32);
+        }
+
+        .booking-summary-note {
+            margin: 0;
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            min-height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="booking-page">
+        <!-- الشريط العلوي -->
+        <header class="booking-topbar">
+            <a href="index.html" class="back-btn" aria-label="العودة للخلف">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                </svg>
+            </a>
+
+            <h1 class="booking-title">حجز المواعيد</h1>
+
+            <span class="calendar-badge-btn" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                    <line x1="16" x2="16" y1="2" y2="6" />
+                    <line x1="8" x2="8" y1="2" y2="6" />
+                    <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+            </span>
+        </header>
+
+        <!-- جملة توضيحية -->
+        <p class="booking-subtitle">احجزي موعدك بسهولة مع مختصينا</p>
+
+        <!-- بطاقة الشهر والسنة والأيام (تقرأ تاريخ الجهاز افتراضياً وتتيح اختيار اليوم والشهر ضمن نفس السنة) -->
+        <section class="calendar-card" aria-label="اختيار التاريخ">
+            <div class="month-bar">
+                <button type="button" class="month-nav-btn" id="prevMonthBtn" aria-label="الشهر السابق">&lt;</button>
+                <h2 class="month-label" id="monthLabel"></h2>
+                <button type="button" class="month-nav-btn" id="nextMonthBtn" aria-label="الشهر التالي">&gt;</button>
+            </div>
+
+            <div class="days-grid" id="daysHeader">
+                <span class="day-name">السبت</span>
+                <span class="day-name">الأحد</span>
+                <span class="day-name">الاثنين</span>
+                <span class="day-name">الثلاثاء</span>
+                <span class="day-name">الأربعاء</span>
+                <span class="day-name">الخميس</span>
+                <span class="day-name">الجمعة</span>
+            </div>
+
+            <div class="days-grid" id="daysNumbers"></div>
+        </section>
+
+        <!-- اختيار التخصص: أخصائية نفسية وحدها حالياً -->
+        <section class="field-group" aria-label="اختيار التخصص">
+            <label for="specialtySelect" class="field-label">اختر التخصص</label>
+
+            <div class="specialty-box">
+                <div class="specialty-right">
+                    <span class="specialty-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+                            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+                            <circle cx="20" cy="10" r="2" />
+                        </svg>
+                    </span>
+
+                    <!-- أضف هنا مستقبلاً أي <option> جديد عند رغبتك في إضافة تخصصات أخرى -->
+                    <select id="specialtySelect" name="specialty" class="specialty-select">
+                        <option value="ask" selected>الاستشارات النفسية والتربوية لطفلي</option>
+                        <option value="psychologist" selected>أخصائية نفسية</option>
+                        <option value="counselor" selected> ورشات الأم و التوعية الأسرية </option>
+                        <option value="my kid" selected>ورشات تنمية مهارات طفلي </option>
+                        <option value="mother and son" selested>الانشطة المشتركة للأم والطفل</option>
+                    </select>
+                </div>
+
+                <span class="chevron-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </span>
+            </div>
+        </section>
+
+        <!-- اختيار الوقت المناسب -->
+        <section class="field-group" aria-label="اختيار الوقت المناسب">
+            <div class="field-heading-row">
+                <h2 class="field-label">
+                    <span>اختر الوقت المناسب</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9b1c63" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </h2>
+            </div>
+
+            <div class="times-grid" id="timesGrid">
+                <button type="button" class="time-btn" data-time="08:00">08:00</button>
+                <button type="button" class="time-btn" data-time="09:00">09:00</button>
+                <button type="button" class="time-btn" data-time="10:00">10:00</button>
+                <button type="button" class="time-btn selected" data-time="11:00">11:00</button>
+                <button type="button" class="time-btn" data-time="14:00">14:00</button>
+                <button type="button" class="time-btn" data-time="15:00">15:00</button>
+                <button type="button" class="time-btn" data-time="16:00">16:00</button>
+            </div>
+        </section>
+
+        <!-- زر تأكيد الحجز -->
+        <button type="button" class="confirm-booking-btn" id="confirmBookingBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                <line x1="16" x2="16" y1="2" y2="6" />
+                <line x1="8" x2="8" y1="2" y2="6" />
+                <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            <span>تأكيد الحجز</span>
+        </button>
+
+        <p class="booking-summary-note" id="bookingNote"></p>
+    </main>
+
+    <script>
+        const monthNamesAr = [
+            'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+            'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+        ];
+
+        const deviceNow = new Date();
+        const lockedYear = deviceNow.getFullYear();
+        const todayMonth = deviceNow.getMonth();
+        const todayDay = deviceNow.getDate();
+
+        let currentMonth = todayMonth;
+        let selectedYear = lockedYear;
+        let selectedMonth = todayMonth;
+        let selectedDay = todayDay;
+        let selectedTime = '11:00';
+
+        const monthLabel = document.getElementById('monthLabel');
+        const daysNumbers = document.getElementById('daysNumbers');
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+        const timeButtons = document.querySelectorAll('.time-btn');
+        const specialtySelect = document.getElementById('specialtySelect');
+        const confirmBtn = document.getElementById('confirmBookingBtn');
+        const bookingNote = document.getElementById('bookingNote');
+
+        function renderCalendar() {
+            monthLabel.textContent = `${monthNamesAr[currentMonth]} ${lockedYear}`;
+            prevMonthBtn.disabled = currentMonth === 0;
+            nextMonthBtn.disabled = currentMonth === 11;
+
+            daysNumbers.innerHTML = '';
+
+            // السبت = 0 ... الجمعة = 6
+            const firstDayOfMonth = new Date(lockedYear, currentMonth, 1).getDay();
+            const startOffset = (firstDayOfMonth + 1) % 7;
+            const daysInMonth = new Date(lockedYear, currentMonth + 1, 0).getDate();
+
+            for (let i = 0; i < startOffset; i++) {
+                const emptySlot = document.createElement('span');
+                daysNumbers.appendChild(emptySlot);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'day-btn';
+                btn.textContent = day;
+
+                if (currentMonth === todayMonth && day === todayDay) {
+                    btn.classList.add('today-indicator');
+                }
+
+                if (selectedYear === lockedYear && selectedMonth === currentMonth && selectedDay === day) {
+                    btn.classList.add('selected');
+                }
+
+                btn.addEventListener('click', () => {
+                    selectedYear = lockedYear;
+                    selectedMonth = currentMonth;
+                    selectedDay = day;
+                    bookingNote.textContent = '';
+                    renderCalendar();
+                });
+
+                daysNumbers.appendChild(btn);
+            }
+        }
+
+        prevMonthBtn.addEventListener('click', () => {
+            if (currentMonth > 0) {
+                currentMonth--;
+                renderCalendar();
+            }
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            if (currentMonth < 11) {
+                currentMonth++;
+                renderCalendar();
+            }
+        });
+
+        timeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                timeButtons.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedTime = btn.dataset.time;
+                bookingNote.textContent = '';
+            });
+        });
+
+        confirmBtn.addEventListener('click', () => {
+            const selectedOpt = specialtySelect.options[specialtySelect.selectedIndex];
+            const specialtyText = selectedOpt ? selectedOpt.text.trim() : '';
+            const specialtyValue = selectedOpt ? selectedOpt.value : 'general';
+            const isoDate = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+            const displayDate = `${selectedDay} ${monthNamesAr[selectedMonth]} ${selectedYear}`;
+
+            if (window.BasiraApp) {
+                window.BasiraApp.createBooking({
+                    booking_date: isoDate,
+                    booking_time: selectedTime,
+                    service_type: specialtyValue,
+                    service_title: specialtyText,
+                    display_date: displayDate
+                });
+            } else {
+                bookingNote.textContent = `تم تحديد موعد (${specialtyText}) يوم ${displayDate} على الساعة ${selectedTime}.`;
+            }
+        });
+
+        renderCalendar();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="basira-backend.js"></script>
+</body>
+
+</html>

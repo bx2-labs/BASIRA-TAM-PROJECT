@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أنشطتي وحجوزاتي — بصيرة BASIRA</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#9b1c63" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="بصيرة" />
+  <link rel="apple-touch-icon" href="images/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #9b1c63;
+      --primary-dark: #751249;
+      --primary-soft: #fde7f1;
+      --bg-page: #fff6fa;
+      --card-bg: #ffffff;
+      --text-main: #2d1424;
+      --text-muted: #6e4a5e;
+      --border-soft: #f1cadc;
+      --ok-bg: #e7f8ee;
+      --ok-text: #156b38;
+      --warn-bg: #fff6e0;
+      --warn-text: #8a5300;
+      --info-bg: #e8f1ff;
+      --info-text: #1b4b91;
+      --bad-bg: #fdebec;
+      --bad-text: #9e1c24;
+      --past-bg: #f3eff2;
+      --past-text: #594a53;
+      --shadow: 0 10px 28px rgba(155, 28, 99, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(180deg, #fde7f1 0%, var(--bg-page) 38%, #ffffff 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 36px;
+      line-height: 1.6;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 32px;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      border: 1px solid var(--border-soft);
+    }
+
+    .page-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .page-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-soft:hover {
+      background: #fbd7e8;
+    }
+
+    /* إشعار داخل التطبيق */
+    .inapp-alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border-right: 5px solid var(--primary);
+      border-top: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+      border-left: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+    }
+
+    .inapp-alert.show {
+      display: flex;
+    }
+
+    .inapp-alert-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* ملخص سريع */
+    .device-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: right;
+      font-family: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* التخطيط الرئيسي: تقويم + حجوزات اليوم المحدد */
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .device-date-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* التقويم */
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cal-month-label {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    .cal-nav-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      font-family: inherit;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: #fbd7e8;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 42px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      background: #fff9fc;
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+
+    .cal-day:hover:not(.empty) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.is-today {
+      border-color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .cal-day.is-selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .cal-day.has-booking::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e11d74;
+      position: absolute;
+      bottom: 5px;
+    }
+
+    .cal-day.is-selected.has-booking::after {
+      background: #fde7f1;
+    }
+
+    .cal-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* تفاصيل اليوم المختار */
+    .selected-day-box {
+      background: #fff9fc;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .selected-day-date {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.96rem;
+    }
+
+    .selected-day-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* قائمة الحجوزات والأنشطة */
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip.active,
+    .chip:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: #fff9fc;
+      color: var(--text-main);
+      min-width: 190px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .booking-item {
+      border: 1px solid var(--border-soft);
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .booking-item:hover {
+      border-color: #df9ec0;
+    }
+
+    .booking-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .booking-service {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text-main);
+    }
+
+    .badges-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .status-confirmed { background: var(--ok-bg); color: var(--ok-text); }
+    .status-pending { background: var(--warn-bg); color: var(--warn-text); }
+    .status-rescheduled { background: var(--info-bg); color: var(--info-text); }
+    .status-cancelled,
+    .status-rejected { background: var(--bad-bg); color: var(--bad-text); }
+    .badge-past { background: var(--past-bg); color: var(--past-text); }
+    .badge-upcoming { background: var(--primary-soft); color: var(--primary); }
+
+    .booking-details {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .admin-note-box {
+      background: #fff6fa;
+      border-right: 3px solid var(--primary);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      background: #fff9fc;
+      border: 1px dashed var(--border-soft);
+      border-radius: 14px;
+      font-size: 0.9rem;
+    }
+
+    /* قسم سجل الأنشطة */
+    .section-gap {
+      margin-top: 20px;
+    }
+
+    .activity-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: #fff9fc;
+      border: 1px solid var(--border-soft);
+      font-size: 0.86rem;
+    }
+
+    .activity-time {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .grid-two {
+        grid-template-columns: 1fr;
+      }
+      .device-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الهيدر -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-mark">ب</div>
+        <div>
+          <h1 class="page-title">أنشطتي وحجوزاتي</h1>
+          <p class="page-subtitle" id="header-sync-status">جاري مزامنة التاريخ والحجوزات...</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-soft" id="btn-jump-today">اليوم</button>
+        <a href="index.html" class="btn btn-primary" id="btn-back-index">رجوع</a>
+      </div>
+    </header>
+
+    <!-- إشعار داخل التطبيق -->
+    <div class="inapp-alert" id="inapp-alert" role="status" aria-live="polite">
+      <span id="inapp-alert-text"></span>
+      <button type="button" class="inapp-alert-close" id="btn-close-alert" aria-label="إغلاق الإشعار">✕</button>
+    </div>
+
+    <!-- بطاقات الملخص القابلة للضغط والفرز السريع -->
+    <section class="device-strip" aria-label="ملخص الحجوزات">
+      <button type="button" class="stat-card" data-quick-filter="all">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">كل الحجوزات</div>
+      </button>
+      <button type="button" class="stat-card" data-quick-filter="confirmed">
+        <div class="stat-num" id="stat-confirmed">0</div>
+        <div class="stat-label">المقبولة</div>
+      </button>
+      <button type="button" class="stat-card" data-quick-filter="cancelled">
+        <div class="stat-num" id="stat-rejected">0</div>
+        <div class="stat-label">المرفوضة / الملغاة</div>
+      </button>
+      <button type="button" class="stat-card" data-quick-filter="past">
+        <div class="stat-num" id="stat-past">0</div>
+        <div class="stat-label">السابقة التي فاتت</div>
+      </button>
+    </section>
+
+    <!-- التقويم + حجوزات التاريخ المحدد -->
+    <div class="grid-two">
+      <section class="card" aria-label="التقويم حسب تاريخ الجهاز">
+        <div class="card-header">
+          <h2 class="card-title">تقويم المواعيد والأنشطة</h2>
+          <span class="device-date-pill" id="device-today-badge">تاريخ الجهاز: --</span>
+        </div>
+
+        <div class="cal-controls">
+          <div class="cal-month-label" id="cal-month-label">--</div>
+          <div class="cal-nav-group">
+            <button type="button" class="icon-btn" id="cal-prev-month">الشهر السابق</button>
+            <button type="button" class="icon-btn" id="cal-next-month">الشهر التالي</button>
+          </div>
+        </div>
+
+        <div class="cal-weekdays">
+          <div>سبت</div>
+          <div>أحد</div>
+          <div>إثنين</div>
+          <div>ثلاثاء</div>
+          <div>أربعاء</div>
+          <div>خميس</div>
+          <div>جمعة</div>
+        </div>
+
+        <div class="cal-days" id="cal-days-grid"></div>
+
+        <div class="cal-legend">
+          <span class="legend-item"><span class="dot" style="background: var(--primary);"></span> التاريخ المحدد</span>
+          <span class="legend-item"><span class="dot" style="background: #e11d74;"></span> يوم فيه حجز</span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="حجوزات التاريخ المحدد">
+        <div class="card-header">
+          <h2 class="card-title">حجوزات التاريخ المحدد</h2>
+          <button type="button" class="icon-btn" id="btn-show-all-dates">عرض كل التواريخ</button>
+        </div>
+
+        <div class="selected-day-box">
+          <div>
+            <div class="selected-day-date" id="selected-day-title">--</div>
+            <div class="selected-day-meta" id="selected-day-hint">اختر يوماً من التقويم لمشاهدة حجوزاته</div>
+          </div>
+          <span class="badge badge-upcoming" id="selected-day-count">0 حجز</span>
+        </div>
+
+        <div class="list-stack" id="selected-day-bookings"></div>
+      </section>
+    </div>
+
+    <!-- قائمة حجوزاتي الكاملة مع الفرز والفلترة -->
+    <section class="card" aria-label="قائمة حجوزاتي">
+      <div class="card-header">
+        <h2 class="card-title">حجوزاتي</h2>
+        <span class="page-subtitle" id="filtered-count-label">0 نتيجة</span>
+      </div>
+
+      <div class="filters-bar">
+        <div class="filter-chips" role="tablist" aria-label="فرز الحجوزات">
+          <button type="button" class="chip active" data-filter="all">الكل</button>
+          <button type="button" class="chip" data-filter="confirmed">المقبولة</button>
+          <button type="button" class="chip" data-filter="pending">قيد المراجعة</button>
+          <button type="button" class="chip" data-filter="rescheduled">المؤجلة</button>
+          <button type="button" class="chip" data-filter="cancelled">المرفوضة / الملغاة</button>
+          <button type="button" class="chip" data-filter="past">السابقة (التي فاتت)</button>
+          <button type="button" class="chip" data-filter="upcoming">القادمة / الحالية</button>
+        </div>
+
+        <input
+          type="search"
+          class="search-input"
+          id="booking-search"
+          placeholder="ابحث باسم الجلسة أو ملاحظة..."
+          aria-label="بحث في الحجوزات"
+        />
+      </div>
+
+      <div class="list-stack" id="all-bookings-list"></div>
+    </section>
+
+    <!-- سجل أنشطتي في المنصة -->
+    <section class="card section-gap" aria-label="سجل أنشطتي">
+      <div class="card-header">
+        <h2 class="card-title">سجل أنشطتي وتفاعلاتي</h2>
+        <span class="page-subtitle" id="activities-count-label">0 نشاط</span>
+      </div>
+      <div class="list-stack" id="user-activities-list"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      function getDeviceTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISOToLocalDate(isoStr) {
+        if (!isoStr || typeof isoStr !== 'string') return null;
+        const parts = isoStr.slice(0, 10).split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatArabicFullDate(isoStr) {
+        const dt = parseISOToLocalDate(isoStr);
+        if (!dt) return isoStr || '--';
+        return dt.toLocaleDateString('ar-DZ', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+
+      function formatArabicMonthYear(year, monthIndex) {
+        const dt = new Date(year, monthIndex, 1);
+        return dt.toLocaleDateString('ar-DZ', {
+          year: 'numeric',
+          month: 'long'
+        });
+      }
+
+      const STATUS_LABELS = {
+        confirmed: 'مقبول',
+        pending: 'قيد المراجعة',
+        rescheduled: 'مؤجّل',
+        cancelled: 'ملغى / مرفوض',
+        rejected: 'مرفوض'
+      };
+
+      const deviceTodayISO = getDeviceTodayISO();
+      const deviceTodayDate = parseISOToLocalDate(deviceTodayISO);
+
+      const state = {
+        viewYear: deviceTodayDate.getFullYear(),
+        viewMonth: deviceTodayDate.getMonth(),
+        selectedDateISO: deviceTodayISO,
+        filterBySelectedDate: true,
+        activeFilter: 'all',
+        searchQuery: '',
+        bookings: [],
+        activities: []
+      };
+
+      function isPastBooking(booking) {
+        return Boolean(booking.booking_date && booking.booking_date < deviceTodayISO);
+      }
+
+      function normalizeStatus(rawStatus) {
+        const s = (rawStatus || 'pending').toLowerCase().trim();
+        if (s === 'rejected') return 'cancelled';
+        return s;
+      }
+
+      function showInAppAlert(message) {
+        const box = document.getElementById('inapp-alert');
+        const txt = document.getElementById('inapp-alert-text');
+        if (!box || !txt) return;
+        txt.textContent = message;
+        box.classList.add('show');
+      }
+
+      function renderStats() {
+        const total = state.bookings.length;
+        const confirmed = state.bookings.filter(b => normalizeStatus(b.status) === 'confirmed').length;
+        const rejected = state.bookings.filter(b => ['cancelled', 'rejected'].includes(normalizeStatus(b.status))).length;
+        const past = state.bookings.filter(b => isPastBooking(b)).length;
+
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-confirmed').textContent = confirmed;
+        document.getElementById('stat-rejected').textContent = rejected;
+        document.getElementById('stat-past').textContent = past;
+      }
+
+      function renderCalendar() {
+        const monthLabel = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-days-grid');
+        monthLabel.textContent = formatArabicMonthYear(state.viewYear, state.viewMonth);
+
+        const bookedDatesSet = new Set(
+          state.bookings.map(b => (b.booking_date || '').slice(0, 10)).filter(Boolean)
+        );
+
+        const firstDayOfMonth = new Date(state.viewYear, state.viewMonth, 1);
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const startOffset = (firstDayOfMonth.getDay() + 1) % 7;
+
+        grid.innerHTML = '';
+
+        for (let i = 0; i < startOffset; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = 'cal-day empty';
+          grid.appendChild(emptyCell);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(state.viewMonth + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const iso = `${state.viewYear}-${mm}-${dd}`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day';
+          btn.textContent = day;
+
+          if (iso === deviceTodayISO) btn.classList.add('is-today');
+          if (state.filterBySelectedDate && iso === state.selectedDateISO) btn.classList.add('is-selected');
+          if (bookedDatesSet.has(iso)) btn.classList.add('has-booking');
+
+          btn.addEventListener('click', () => {
+            state.selectedDateISO = iso;
+            state.filterBySelectedDate = true;
+            renderCalendar();
+            renderSelectedDayBookings();
+            renderFilteredBookings();
+          });
+
+          grid.appendChild(btn);
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function createBookingCardHTML(b) {
+        const norm = normalizeStatus(b.status);
+        const statusText = STATUS_LABELS[norm] || b.status || 'قيد المراجعة';
+        const past = isPastBooking(b);
+        const timeBadge = past
+          ? '<span class="badge badge-past">سابقة (فاتت)</span>'
+          : '<span class="badge badge-upcoming">قادمة / حالية</span>';
+
+        const adminNoteHtml = b.admin_note
+          ? `<div class="admin-note-box"><strong>ملاحظة الإدارة:</strong> ${escapeHTML(b.admin_note)}</div>`
+          : '';
+
+        const userNoteHtml = b.notes
+          ? `<span>ملاحظتك: ${escapeHTML(b.notes)}</span>`
+          : '';
+
+        return `
+          <article class="booking-item">
+            <div class="booking-top">
+              <div class="booking-service">${escapeHTML(b.service_title || 'حجز موعد في بصيرة')}</div>
+              <div class="badges-row">
+                <span class="badge status-${escapeHTML(norm)}">${escapeHTML(statusText)}</span>
+                ${timeBadge}
+              </div>
+            </div>
+            <div class="booking-details">
+              <span>التاريخ: <strong>${escapeHTML(b.booking_date || '--')}</strong></span>
+              <span>الوقت: <strong>${escapeHTML(b.booking_time || '--')}</strong></span>
+              ${userNoteHtml}
+            </div>
+            ${adminNoteHtml}
+          </article>
+        `;
+      }
+
+      function renderSelectedDayBookings() {
+        const titleEl = document.getElementById('selected-day-title');
+        const hintEl = document.getElementById('selected-day-hint');
+        const countEl = document.getElementById('selected-day-count');
+        const listEl = document.getElementById('selected-day-bookings');
+
+        if (!state.filterBySelectedDate) {
+          titleEl.textContent = 'عرض كل التواريخ';
+          hintEl.textContent = 'تم إلغاء تقييد القائمة بيوم واحد؛ اضغط على أي يوم في التقويم لتخصيصه';
+          countEl.textContent = `${state.bookings.length} حجز`;
+          listEl.innerHTML = state.bookings.length
+            ? state.bookings.map(createBookingCardHTML).join('')
+            : '<div class="empty-state">لا توجد حجوزات مسجلة حالياً.</div>';
+          return;
+        }
+
+        const isToday = state.selectedDateISO === deviceTodayISO;
+        titleEl.textContent = isToday
+          ? `اليوم (${formatArabicFullDate(state.selectedDateISO)})`
+          : formatArabicFullDate(state.selectedDateISO);
+        hintEl.textContent = isToday
+          ? 'محدد تلقائياً حسب تاريخ جهازك الحالي'
+          : 'التاريخ المحدد من التقويم';
+
+        const dayItems = state.bookings.filter(b => (b.booking_date || '').slice(0, 10) === state.selectedDateISO);
+        countEl.textContent = `${dayItems.length} حجز`;
+
+        if (!dayItems.length) {
+          listEl.innerHTML = '<div class="empty-state">لا توجد حجوزات في هذا التاريخ.</div>';
+          return;
+        }
+
+        listEl.innerHTML = dayItems.map(createBookingCardHTML).join('');
+      }
+
+      function matchesFilter(booking) {
+        const norm = normalizeStatus(booking.status);
+        const past = isPastBooking(booking);
+
+        switch (state.activeFilter) {
+          case 'confirmed':
+            return norm === 'confirmed';
+          case 'pending':
+            return norm === 'pending';
+          case 'rescheduled':
+            return norm === 'rescheduled';
+          case 'cancelled':
+            return norm === 'cancelled' || norm === 'rejected';
+          case 'past':
+            return past;
+          case 'upcoming':
+            return !past;
+          case 'all':
+          default:
+            return true;
+        }
+      }
+
+      function matchesSearch(booking) {
+        const q = state.searchQuery.trim().toLowerCase();
+        if (!q) return true;
+        const haystack = [
+          booking.service_title,
+          booking.notes,
+          booking.admin_note,
+          booking.booking_date,
+          booking.booking_time
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(q);
+      }
+
+      function renderFilteredBookings() {
+        const listEl = document.getElementById('all-bookings-list');
+        const countLabel = document.getElementById('filtered-count-label');
+
+        const filtered = state.bookings
+          .filter(b => matchesFilter(b) && matchesSearch(b))
+          .sort((a, b) => (b.booking_date || '').localeCompare(a.booking_date || ''));
+
+        countLabel.textContent = `${filtered.length} نتيجة`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">لا توجد حجوزات مطابقة للفرز أو البحث الحالي.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(createBookingCardHTML).join('');
+      }
+
+      function renderActivities() {
+        const listEl = document.getElementById('user-activities-list');
+        const labelEl = document.getElementById('activities-count-label');
+        labelEl.textContent = `${state.activities.length} نشاط`;
+
+        if (!state.activities.length) {
+          listEl.innerHTML = '<div class="empty-state">لا توجد أنشطة مسجلة حالياً.</div>';
+          return;
+        }
+
+        listEl.innerHTML = state.activities
+          .map(act => `
+            <div class="activity-row">
+              <div>
+                <strong>${escapeHTML(act.title || 'نشاط')}</strong>
+                <div class="page-subtitle">${escapeHTML(act.category || 'بصيرة')}</div>
+              </div>
+              <span class="activity-time">${escapeHTML(act.created_at || '')}</span>
+            </div>
+          `)
+          .join('');
+      }
+
+      function setActiveFilterChip(filterKey) {
+        state.activeFilter = filterKey;
+        document.querySelectorAll('.chip').forEach(ch => {
+          ch.classList.toggle('active', ch.getAttribute('data-filter') === filterKey);
+        });
+        renderFilteredBookings();
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-jump-today').addEventListener('click', () => {
+          state.viewYear = deviceTodayDate.getFullYear();
+          state.viewMonth = deviceTodayDate.getMonth();
+          state.selectedDateISO = deviceTodayISO;
+          state.filterBySelectedDate = true;
+          renderCalendar();
+          renderSelectedDayBookings();
+          renderFilteredBookings();
+        });
+
+        document.getElementById('btn-show-all-dates').addEventListener('click', () => {
+          state.filterBySelectedDate = false;
+          renderCalendar();
+          renderSelectedDayBookings();
+        });
+
+        document.getElementById('cal-prev-month').addEventListener('click', () => {
+          state.viewMonth -= 1;
+          if (state.viewMonth < 0) {
+            state.viewMonth = 11;
+            state.viewYear -= 1;
+          }
+          renderCalendar();
+        });
+
+        document.getElementById('cal-next-month').addEventListener('click', () => {
+          state.viewMonth += 1;
+          if (state.viewMonth > 11) {
+            state.viewMonth = 0;
+            state.viewYear += 1;
+          }
+          renderCalendar();
+        });
+
+        document.querySelectorAll('.chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            setActiveFilterChip(chip.getAttribute('data-filter'));
+          });
+        });
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const qf = card.getAttribute('data-quick-filter');
+            if (qf) setActiveFilterChip(qf);
+          });
+        });
+
+        document.getElementById('booking-search').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value || '';
+          renderFilteredBookings();
+        });
+
+        document.getElementById('btn-close-alert').addEventListener('click', () => {
+          document.getElementById('inapp-alert').classList.remove('show');
+        });
+      }
+
+      window.BasiraActivities = {
+        setBookings(list) {
+          state.bookings = Array.isArray(list) ? list : [];
+          renderStats();
+          renderCalendar();
+          renderSelectedDayBookings();
+          renderFilteredBookings();
+        },
+        setActivities(list) {
+          state.activities = Array.isArray(list) ? list : [];
+          renderActivities();
+        },
+        notifyStatusChange(booking) {
+          if (!booking) return;
+          const label = STATUS_LABELS[normalizeStatus(booking.status)] || booking.status;
+          showInAppAlert(`تم تحديث حالة حجزك (${booking.service_title || 'موعد'}) إلى: ${label}`);
+        },
+        getDeviceTodayISO
+      };
+
+      document.getElementById('device-today-badge').textContent = `تاريخ الجهاز: ${deviceTodayISO}`;
+      document.getElementById('header-sync-status').textContent = `اليوم في جهازك: ${formatArabicFullDate(deviceTodayISO)}`;
+
+      bindEvents();
+      renderStats();
+      renderCalendar();
+      renderSelectedDayBookings();
+      renderFilteredBookings();
+      renderActivities();
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="basira-backend.js"></script>
+</body>
+</html>
