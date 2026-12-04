@@ -17,6 +17,138 @@
   let currentProfile = null;
   let bookingsRealtimeChannel = null;
   let postsRealtimeChannel = null;
+  let deferredInstallPrompt = null;
+
+  function isRunningStandalone() {
+    return (
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function isIOSBrowser() {
+    return /iphone|ipad|ipod/i.test(window.navigator.userAgent || '');
+  }
+
+  function isInstallDismissedRecently() {
+    try {
+      if (localStorage.getItem('basira_pwa_installed') === '1') return true;
+      const until = Number(localStorage.getItem('basira_pwa_dismiss_until') || '0');
+      return until > Date.now();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function dismissInstallForNow(days) {
+    try {
+      const ms = (days || 3) * 24 * 60 * 60 * 1000;
+      localStorage.setItem('basira_pwa_dismiss_until', String(Date.now() + ms));
+    } catch (_) {
+      // ignore
+    }
+    const box = document.getElementById('basiraInstallPrompt');
+    if (box) box.remove();
+  }
+
+  function renderInstallPromptCard() {
+    if (isRunningStandalone() || isInstallDismissedRecently()) return;
+    if (!deferredInstallPrompt && !isIOSBrowser()) return;
+    if (!document.body) return;
+
+    let box = document.getElementById('basiraInstallPrompt');
+    if (box) return;
+
+    box = document.createElement('aside');
+    box.id = 'basiraInstallPrompt';
+    box.setAttribute('aria-label', 'تثبيت تطبيق بصيرة');
+    box.style.cssText = [
+      'position:fixed',
+      'bottom:86px',
+      'left:50%',
+      'transform:translateX(-50%)',
+      'width:calc(100% - 24px)',
+      'max-width:420px',
+      'z-index:9998',
+      'background:#ffffff',
+      'border:1.5px solid rgba(155,28,99,0.28)',
+      'border-radius:18px',
+      'box-shadow:0 14px 32px rgba(155,28,99,0.2)',
+      'padding:13px 14px',
+      'direction:rtl',
+      'font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif',
+      'color:#2d1b24'
+    ].join(';');
+
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;gap:11px;">' +
+        '<img src="images/icon-192.png" alt="بصيرة" style="width:44px;height:44px;border-radius:12px;border:1px solid #f1cadc;object-fit:contain;flex-shrink:0;background:#fff8fb;" />' +
+        '<div style="flex:1;min-width:0;">' +
+          '<div style="font-size:0.92rem;font-weight:800;color:#9b1c63;line-height:1.3;">تثبيت تطبيق بصيرة</div>' +
+          '<div id="basiraInstallDesc" style="font-size:0.79rem;color:#6e5260;line-height:1.45;margin-top:2px;">ثبّتي نسخة مستقلة على هاتفك للوصول السريع بدون شريط المتصفح.</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="basiraIosHint" style="display:none;margin-top:9px;padding:8px 10px;border-radius:10px;background:#fff6fa;border:1px solid #f1cadc;font-size:0.78rem;color:#7d144e;line-height:1.55;">' +
+        'على iPhone/iPad: اضغطي على زر <strong>المشاركة (Share)</strong> ثم اختاري <strong>إضافة إلى الشاشة الرئيسية</strong>.' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:11px;">' +
+        '<button type="button" id="basiraInstallAcceptBtn" style="flex:1;border:none;border-radius:12px;padding:9px 12px;background:linear-gradient(135deg,#9b1c63 0%,#b52474 100%);color:#ffffff;font-family:inherit;font-size:0.84rem;font-weight:800;cursor:pointer;">تثبيت التطبيق</button>' +
+        '<button type="button" id="basiraInstallDismissBtn" style="border:1px solid rgba(155,28,99,0.22);border-radius:12px;padding:9px 14px;background:#fde7f1;color:#7d144e;font-family:inherit;font-size:0.82rem;font-weight:800;cursor:pointer;">لاحقاً</button>' +
+      '</div>';
+
+    document.body.appendChild(box);
+
+    const acceptBtn = document.getElementById('basiraInstallAcceptBtn');
+    const dismissBtn = document.getElementById('basiraInstallDismissBtn');
+    const iosHint = document.getElementById('basiraIosHint');
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', function () {
+        dismissInstallForNow(3);
+      });
+    }
+
+    if (acceptBtn) {
+      acceptBtn.addEventListener('click', async function () {
+        if (deferredInstallPrompt) {
+          acceptBtn.disabled = true;
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              try { localStorage.setItem('basira_pwa_installed', '1'); } catch (_) {}
+              box.remove();
+            } else {
+              acceptBtn.disabled = false;
+            }
+            deferredInstallPrompt = null;
+          } catch (_) {
+            acceptBtn.disabled = false;
+          }
+        } else if (isIOSBrowser() && iosHint) {
+          iosHint.style.display = 'block';
+          acceptBtn.textContent = 'حسناً، فهمت';
+          acceptBtn.onclick = function () {
+            dismissInstallForNow(7);
+          };
+        }
+      });
+    }
+  }
+
+  // التقاط حدث التثبيت باكراً قبل DOMContentLoaded حتى لا يضيع
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    renderInstallPromptCard();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredInstallPrompt = null;
+    try { localStorage.setItem('basira_pwa_installed', '1'); } catch (_) {}
+    const box = document.getElementById('basiraInstallPrompt');
+    if (box) box.remove();
+  });
 
   function getClient() {
     if (supabaseClient) return supabaseClient;
@@ -822,6 +954,84 @@
     }
   }
 
+  async function cancelMyBooking(bookingId) {
+    const client = getClient();
+    if (!client || !bookingId) return { ok: false };
+    if (!currentSession || !currentSession.user) {
+      await getSessionAndProfile();
+    }
+    if (!currentSession || !currentSession.user) return { ok: false };
+
+    const user = currentSession.user;
+    const { data, error } = await client
+      .from('bookings')
+      .update({ status: 'cancelled' })
+      .eq('id', bookingId)
+      .eq('user_id', user.id)
+      .select('*')
+      .single();
+
+    if (error) {
+      if (window.BasiraActivities) {
+        const box = document.getElementById('inapp-alert');
+        const txt = document.getElementById('inapp-alert-text');
+        if (box && txt) {
+          txt.textContent = 'تعذّر إلغاء الحجز: ' + error.message;
+          box.classList.add('show');
+        }
+      }
+      return { ok: false, error: error };
+    }
+
+    if (data) {
+      const map = loadSeenMap(user.id);
+      map[data.id] = bookingSignature(data);
+      saveSeenMap(user.id, map);
+      await logActivity('إلغاء حجز: ' + (data.service_title || 'موعد'), 'الحجوزات', {
+        booking_id: data.id,
+        booking_date: data.booking_date
+      });
+    }
+
+    await loadActivitiesPageData(user);
+    const box = document.getElementById('inapp-alert');
+    const txt = document.getElementById('inapp-alert-text');
+    if (box && txt) {
+      txt.textContent = 'تم إلغاء الحجز بناءً على طلبك.';
+      box.classList.add('show');
+    }
+    return { ok: true };
+  }
+
+  async function deleteMyActivity(activityId) {
+    const client = getClient();
+    if (!client || !activityId) return { ok: false };
+    if (!currentSession || !currentSession.user) {
+      await getSessionAndProfile();
+    }
+    if (!currentSession || !currentSession.user) return { ok: false };
+
+    const user = currentSession.user;
+    const { error } = await client
+      .from('user_activities')
+      .delete()
+      .eq('id', activityId)
+      .eq('user_id', user.id);
+
+    if (error) {
+      const box = document.getElementById('inapp-alert');
+      const txt = document.getElementById('inapp-alert-text');
+      if (box && txt) {
+        txt.textContent = 'تعذّر حذف النشاط: ' + error.message;
+        box.classList.add('show');
+      }
+      return { ok: false, error: error };
+    }
+
+    await loadActivitiesPageData(user);
+    return { ok: true };
+  }
+
   // ========================================================================
   // ربط صفحات المنشورات والمحتوى (mom2.html و kids2.html)
   // ========================================================================
@@ -948,6 +1158,7 @@
   // ========================================================================
   async function bootstrap() {
     registerServiceWorker();
+    renderInstallPromptCard();
     const client = getClient();
     if (!client) return;
 
@@ -1024,6 +1235,8 @@
     saveAgeStage: saveAgeStage,
     createBooking: createBooking,
     loadActivitiesPageData: loadActivitiesPageData,
+    cancelMyBooking: cancelMyBooking,
+    deleteMyActivity: deleteMyActivity,
     loadPostsForPage: loadPostsForPage
   };
 

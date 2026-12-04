@@ -43,12 +43,14 @@
       padding: 0;
     }
 
+    html,
     body {
       font-family: 'Cairo', system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background-color: var(--bg-canvas);
       color: var(--ink);
       min-height: 100vh;
       line-height: 1.6;
+      overflow-x: hidden;
     }
 
     button,
@@ -725,6 +727,7 @@
 
       .mobile-tabs {
         display: flex;
+        align-items: center;
         gap: 6px;
         overflow-x: auto;
         padding: 10px 12px;
@@ -733,21 +736,25 @@
         position: sticky;
         top: 0;
         z-index: 50;
+        -webkit-overflow-scrolling: touch;
       }
 
       .mobile-tabs .nav-btn {
         width: auto;
         white-space: nowrap;
-        padding: 7px 12px;
-        font-size: 0.82rem;
+        padding: 7px 11px;
+        font-size: 0.81rem;
+        gap: 6px;
+        flex-shrink: 0;
       }
 
       .workspace {
-        padding: 16px 14px 36px;
+        padding: 14px 12px 36px;
       }
 
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
       }
 
       .posts-split {
@@ -755,10 +762,134 @@
       }
     }
 
+    @media (max-width: 768px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .panel {
+        padding: 14px 12px;
+      }
+
+      .filters-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filters-row .ctrl-input,
+      .filters-row .ctrl-select,
+      .filters-row .search-grow,
+      .filters-row .btn {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .table-wrap {
+        border: none;
+        background: transparent;
+        overflow: visible;
+      }
+
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+
+      table {
+        background: transparent;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px dashed var(--border);
+        padding: 8px 0;
+        text-align: left;
+        word-break: break-word;
+      }
+
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 800;
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      tbody td[colspan] {
+        display: block;
+        padding: 0;
+        border: none;
+        text-align: center;
+      }
+
+      tbody td[colspan]::before {
+        display: none;
+      }
+
+      tbody td:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+        padding-top: 10px;
+        align-items: center;
+      }
+
+      .mobile-card-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .modal-backdrop {
+        padding: 10px;
+      }
+
+      .modal-card {
+        padding: 16px 14px;
+        max-height: 88vh;
+      }
+    }
+
     @media (max-width: 560px) {
       .grid-2,
       .user-detail-grid {
         grid-template-columns: 1fr;
+      }
+
+      .kpi-card {
+        padding: 12px;
+      }
+
+      .kpi-value {
+        font-size: 1.35rem;
       }
     }
   </style>
@@ -809,9 +940,18 @@
   <div class="hidden" id="adminWorkspaceWrap">
     <!-- تنقل الشاشات الصغيرة -->
     <nav class="mobile-tabs" aria-label="أقسام لوحة التحكم">
-      <button type="button" class="nav-btn active" data-tab="bookings">الحجوزات</button>
-      <button type="button" class="nav-btn" data-tab="posts">الأنشطة والمحتوى</button>
-      <button type="button" class="nav-btn" data-tab="users">المستخدمون</button>
+      <button type="button" class="nav-btn active" data-tab="bookings">
+        <span>الحجوزات</span>
+        <span class="nav-count" id="navCountPendingMobile">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="posts">
+        <span>المحتوى</span>
+        <span class="nav-count" id="navCountPostsMobile">0</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="users">
+        <span>المستخدمون</span>
+        <span class="nav-count" id="navCountUsersMobile">0</span>
+      </button>
       <a href="index.html" class="nav-btn" style="text-decoration:none;">الموقع</a>
     </nav>
 
@@ -1231,6 +1371,12 @@
         document.getElementById('navCountPending').textContent = pendingB;
         document.getElementById('navCountPosts').textContent = totalP;
         document.getElementById('navCountUsers').textContent = state.users.length;
+        const mp = document.getElementById('navCountPendingMobile');
+        const mpo = document.getElementById('navCountPostsMobile');
+        const mu = document.getElementById('navCountUsersMobile');
+        if (mp) mp.textContent = pendingB;
+        if (mpo) mpo.textContent = totalP;
+        if (mu) mu.textContent = state.users.length;
       }
 
       function renderBookingsTable() {
@@ -1269,21 +1415,21 @@
           const stLabel = window.BasiraApp.getStatusLabel(b.status);
           return (
             '<tr>' +
-              '<td>' +
-                '<strong>' + esc(prof.full_name || 'بدون اسم') + '</strong>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(prof.email || '') + (prof.phone ? ' • ' + esc(prof.phone) : '') + '</div>' +
+              '<td data-label="الزبونة">' +
+                '<div><strong>' + esc(prof.full_name || 'بدون اسم') + '</strong>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(prof.email || '') + (prof.phone ? ' • ' + esc(prof.phone) : '') + '</div></div>' +
               '</td>' +
-              '<td>' +
-                '<div>' + esc(b.service_title || b.service_type) + '</div>' +
-                (b.notes ? '<div style="font-size:0.78rem;color:var(--ink-muted);">ملاحظة الأم: ' + esc(b.notes) + '</div>' : '') +
+              '<td data-label="الخدمة / التخصص">' +
+                '<div><div>' + esc(b.service_title || b.service_type) + '</div>' +
+                (b.notes ? '<div style="font-size:0.78rem;color:var(--ink-muted);">ملاحظة الأم: ' + esc(b.notes) + '</div>' : '') + '</div>' +
               '</td>' +
-              '<td>' +
-                '<div><strong>' + esc(b.booking_date) + '</strong></div>' +
-                '<div style="font-size:0.8rem;color:var(--ink-muted);">الساعة ' + esc(b.booking_time) + '</div>' +
+              '<td data-label="التاريخ والوقت">' +
+                '<div><div><strong>' + esc(b.booking_date) + '</strong></div>' +
+                '<div style="font-size:0.8rem;color:var(--ink-muted);">الساعة ' + esc(b.booking_time) + '</div></div>' +
               '</td>' +
-              '<td><span class="badge st-' + esc(b.status) + '">' + esc(stLabel) + '</span></td>' +
-              '<td style="max-width:220px;">' + (b.admin_note ? esc(b.admin_note) : '<span style="color:var(--ink-muted);">—</span>') + '</td>' +
-              '<td><button type="button" class="btn btn-soft btn-sm edit-booking-btn" data-id="' + esc(b.id) + '">مراجعة / تحديث</button></td>' +
+              '<td data-label="الحالة"><span class="badge st-' + esc(b.status) + '">' + esc(stLabel) + '</span></td>' +
+              '<td data-label="ملاحظة الإدارة" style="max-width:220px;">' + (b.admin_note ? esc(b.admin_note) : '<span style="color:var(--ink-muted);">—</span>') + '</td>' +
+              '<td data-label="إجراء"><button type="button" class="btn btn-soft btn-sm edit-booking-btn" data-id="' + esc(b.id) + '">مراجعة / تحديث</button></td>' +
             '</tr>'
           );
         }).join('');
@@ -1449,6 +1595,48 @@
         });
       }
 
+      async function deleteUserAccount(userId, displayName) {
+        if (!userId) return;
+        if (state.adminUser && state.adminUser.id === userId) {
+          showToast('لا يمكن حذف حساب الأدمن النشط حالياً.');
+          return;
+        }
+        const label = displayName || 'هذا المستخدم';
+        if (!window.confirm('هل أنت متأكد من حذف حساب (' + label + ') وجميع حجوزاته وأنشطته نهائياً؟')) {
+          return;
+        }
+
+        const client = window.BasiraApp.getClient();
+        let deleteErr = null;
+
+        const { error: rpcErr } = await client.rpc('admin_delete_user', {
+          target_user_id: userId
+        });
+
+        if (rpcErr) {
+          const msg = String(rpcErr.message || '').toLowerCase();
+          if (msg.includes('could not find the function') || rpcErr.code === 'PGRST202') {
+            const { error: profErr } = await client.from('profiles').delete().eq('id', userId);
+            deleteErr = profErr || null;
+            if (!deleteErr) {
+              showToast('تم حذف ملف المستخدم. نفّذ supabase_schema.sql لتفعيل الحذف الكامل من auth.users.');
+            }
+          } else {
+            deleteErr = rpcErr;
+          }
+        } else {
+          showToast('تم حذف المستخدم وجميع بياناته بنجاح.');
+        }
+
+        if (deleteErr) {
+          showToast('تعذّر حذف المستخدم: ' + deleteErr.message);
+          return;
+        }
+
+        document.getElementById('userModal').classList.remove('open');
+        await fetchAllAdminData();
+      }
+
       function renderUsersTable() {
         const q = document.getElementById('usersSearchInput').value.trim().toLowerCase();
         const tbody = document.getElementById('usersTableBody');
@@ -1474,29 +1662,37 @@
 
         tbody.innerHTML = filtered.map(function (u) {
           const bCount = bookingCountByUser[u.id] || 0;
+          const isSelf = state.adminUser && state.adminUser.id === u.id;
           return (
             '<tr>' +
-              '<td>' +
-                '<strong>' + esc(u.full_name || 'بدون اسم') + '</strong>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.email || '--') + '</div>' +
+              '<td data-label="الاسم والبريد">' +
+                '<div><strong>' + esc(u.full_name || 'بدون اسم') + '</strong>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.email || '--') + '</div></div>' +
               '</td>' +
-              '<td>' +
-                '<div>' + esc(u.phone || '—') + '</div>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + (u.age ? esc(u.age) + ' سنة' : '') + '</div>' +
+              '<td data-label="الهاتف والعمر">' +
+                '<div><div>' + esc(u.phone || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + (u.age ? esc(u.age) + ' سنة' : '') + '</div></div>' +
               '</td>' +
-              '<td>' +
-                '<div>' + esc(u.children_preset || '—') + '</div>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.children_ages || '') + (u.child_age_stage ? ' • مرحلة ' + esc(u.child_age_stage) : '') + '</div>' +
+              '<td data-label="الأطفال والمرحلة">' +
+                '<div><div>' + esc(u.children_preset || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc(u.children_ages || '') + (u.child_age_stage ? ' • مرحلة ' + esc(u.child_age_stage) : '') + '</div></div>' +
               '</td>' +
-              '<td>' +
-                '<div>' + esc(u.marital_status || '—') + '</div>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc([u.education_level, u.education_year].filter(Boolean).join(' - ') || '') + '</div>' +
+              '<td data-label="الحالة الاجتماعية والمعرفية">' +
+                '<div><div>' + esc(u.marital_status || '—') + '</div>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);">' + esc([u.education_level, u.education_year].filter(Boolean).join(' - ') || '') + '</div></div>' +
               '</td>' +
-              '<td>' +
-                '<span class="badge ' + (u.role === 'admin' ? 'st-confirmed' : 'st-draft') + '">' + (u.role === 'admin' ? 'أدمن' : 'أم / مستخدمة') + '</span>' +
-                '<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:3px;">الحجوزات: ' + bCount + '</div>' +
+              '<td data-label="الدور والحجوزات">' +
+                '<div><span class="badge ' + (u.role === 'admin' ? 'st-confirmed' : 'st-draft') + '">' + (u.role === 'admin' ? 'أدمن' : 'أم / مستخدمة') + '</span>' +
+                '<div style="font-size:0.78rem;color:var(--ink-muted);margin-top:3px;">الحجوزات: ' + bCount + '</div></div>' +
               '</td>' +
-              '<td><button type="button" class="btn btn-soft btn-sm view-user-btn" data-id="' + esc(u.id) + '">عرض الملف</button></td>' +
+              '<td data-label="الإجراءات">' +
+                '<div class="mobile-card-actions">' +
+                  '<button type="button" class="btn btn-soft btn-sm view-user-btn" data-id="' + esc(u.id) + '">عرض الملف</button>' +
+                  (!isSelf
+                    ? '<button type="button" class="btn btn-danger btn-sm delete-user-btn" data-id="' + esc(u.id) + '" data-name="' + esc(u.full_name || u.email || '') + '">حذف</button>'
+                    : '') +
+                '</div>' +
+              '</td>' +
             '</tr>'
           );
         }).join('');
@@ -1504,6 +1700,12 @@
         tbody.querySelectorAll('.view-user-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             openUserModal(btn.getAttribute('data-id'));
+          });
+        });
+
+        tbody.querySelectorAll('.delete-user-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            deleteUserAccount(btn.getAttribute('data-id'), btn.getAttribute('data-name'));
           });
         });
       }
@@ -1548,6 +1750,7 @@
             }).join('')
           : '<div class="empty-state">لا توجد أنشطة مسجلة لهذا الحساب.</div>';
 
+        const isSelf = state.adminUser && state.adminUser.id === u.id;
         contentEl.innerHTML =
           '<div class="user-detail-grid">' +
             '<div><strong>البريد:</strong> ' + esc(u.email || '—') + '</div>' +
@@ -1564,7 +1767,17 @@
           '<div style="font-weight:800;color:var(--primary);font-size:0.9rem;">الحجوزات (' + userBookings.length + ')</div>' +
           '<div class="mini-list">' + bookingsHtml + '</div>' +
           '<div style="font-weight:800;color:var(--primary);font-size:0.9rem;">سجل النشاط الأخير</div>' +
-          '<div class="mini-list">' + actsHtml + '</div>';
+          '<div class="mini-list">' + actsHtml + '</div>' +
+          (!isSelf
+            ? '<button type="button" class="btn btn-danger" id="modalDeleteUserBtn">حذف هذا المستخدم نهائياً</button>'
+            : '');
+
+        const modalDelBtn = document.getElementById('modalDeleteUserBtn');
+        if (modalDelBtn) {
+          modalDelBtn.addEventListener('click', function () {
+            deleteUserAccount(u.id, u.full_name || u.email || '');
+          });
+        }
 
         document.getElementById('userModal').classList.add('open');
       }

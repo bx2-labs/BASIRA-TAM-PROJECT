@@ -874,6 +874,11 @@
           ? `<span>ملاحظتك: ${escapeHTML(b.notes)}</span>`
           : '';
 
+        const canCancel = norm !== 'cancelled' && norm !== 'rejected';
+        const cancelBtnHtml = (canCancel && b.id)
+          ? `<div style="display:flex;justify-content:flex-end;margin-top:4px;"><button type="button" class="btn btn-soft" style="padding:5px 12px;font-size:0.78rem;" data-cancel-booking="${escapeHTML(b.id)}">إلغاء الحجز</button></div>`
+          : '';
+
         return `
           <article class="booking-item">
             <div class="booking-top">
@@ -889,6 +894,7 @@
               ${userNoteHtml}
             </div>
             ${adminNoteHtml}
+            ${cancelBtnHtml}
           </article>
         `;
       }
@@ -1002,7 +1008,10 @@
                 <strong>${escapeHTML(act.title || 'نشاط')}</strong>
                 <div class="page-subtitle">${escapeHTML(act.category || 'بصيرة')}</div>
               </div>
-              <span class="activity-time">${escapeHTML(act.created_at || '')}</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="activity-time">${escapeHTML(act.created_at || '')}</span>
+                ${act.id ? `<button type="button" class="icon-btn" style="padding:4px 9px;font-size:0.75rem;" data-delete-activity="${escapeHTML(act.id)}" aria-label="حذف النشاط">حذف</button>` : ''}
+              </div>
             </div>
           `)
           .join('');
@@ -1071,6 +1080,27 @@
 
         document.getElementById('btn-close-alert').addEventListener('click', () => {
           document.getElementById('inapp-alert').classList.remove('show');
+        });
+
+        document.addEventListener('click', async (e) => {
+          const cancelBtn = e.target.closest('[data-cancel-booking]');
+          if (cancelBtn) {
+            const bookingId = cancelBtn.getAttribute('data-cancel-booking');
+            if (!bookingId || !window.BasiraApp) return;
+            if (!window.confirm('هل ترغبين في إلغاء هذا الحجز والتنازل عنه؟')) return;
+            cancelBtn.disabled = true;
+            await window.BasiraApp.cancelMyBooking(bookingId);
+            return;
+          }
+
+          const delActBtn = e.target.closest('[data-delete-activity]');
+          if (delActBtn) {
+            const actId = delActBtn.getAttribute('data-delete-activity');
+            if (!actId || !window.BasiraApp) return;
+            if (!window.confirm('هل ترغبين في حذف هذا النشاط من سجلك؟')) return;
+            delActBtn.disabled = true;
+            await window.BasiraApp.deleteMyActivity(actId);
+          }
         });
       }
 
